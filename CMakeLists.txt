@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.30)
 
-project(PlankPlayer VERSION 26.11.0 LANGUAGES CXX)
+project(PlankStream VERSION 0.1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -40,8 +40,8 @@ ecm_find_qmlmodule(QtMultimedia)
 
 add_subdirectory(app)
 
-install(FILES org.kde.plank-player.metainfo.xml DESTINATION ${KDE_INSTALL_METAINFODIR})
-install(FILES org.kde.plank-player.svg DESTINATION ${KDE_INSTALL_FULL_ICONDIR}/hicolor/scalable/apps/)
+install(FILES io.github.plankstream.PlankStream.metainfo.xml DESTINATION ${KDE_INSTALL_METAINFODIR})
+install(FILES io.github.plankstream.PlankStream.svg DESTINATION ${KDE_INSTALL_FULL_ICONDIR}/hicolor/scalable/apps/)
 
 ki18n_install(po)
 

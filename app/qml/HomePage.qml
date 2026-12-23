@@ -36,9 +36,9 @@ BigscreenUI.Page {
     function metadataFor(entry: historyEntry): list<string> {
         const suffix = MediaFiles.suffix(entry.url).toUpperCase();
         if (entry.finished || entry.position <= 0) {
-            return [MediaFiles.formatTime(entry.duration), suffix];
+            return [MediaFiles.formatTime(entry.duration), suffix].filter(part => part.length > 0);
         }
-        return [MediaFiles.formatRemaining(entry.position, entry.duration), suffix];
+        return [MediaFiles.formatRemaining(entry.position, entry.duration), suffix].filter(part => part.length > 0);
     }
 
     function openDetails(entry: historyEntry, rail: string): void {

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Plank Stream contributors -->
+<!-- SPDX-License-Identifier: CC0-1.0 -->
+<component type="desktop-application">
+  <id>io.github.plankstream.PlankStream</id>
+  <name>Plank Stream</name>
+  <summary>Media player for the big screen, for your media server and your own files</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-2.0-or-later</project_license>
+  <url type="homepage">https://github.com/plankstream/plank-stream</url>
+  <url type="bugtracker">https://github.com/plankstream/plank-stream/issues</url>
+  <developer id="io.github.plankstream">
+    <name translate="no">Plank Stream contributors</name>
+  </developer>
+  <description>
+    <p>
+      Plank Stream plays videos and music from a Jellyfin media server, as well as files on the computer, on Plasma Bigscreen and other TV setups, and you can use it with just a remote control.
+    </p>
+    <p>
+      It is an independent fork of KDE's Plank Player and isn't made by KDE.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.plankstream.PlankStream.desktop</launchable>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.0" date="2026-12-23"/>
+  </releases>
+</component>

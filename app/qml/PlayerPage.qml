@@ -31,7 +31,8 @@ BigscreenUI.Page {
     readonly property bool failed: player.error !== MediaPlayer.NoError || player.mediaStatus === MediaPlayer.InvalidMedia
     readonly property bool audioOnly: loaded && !player.hasVideo
 
-    readonly property string mediaTitle: player.metaData.stringValue(MediaMetaData.Title) || MediaFiles.title(source)
+    // Items from a media server have their title from the server, which is better than one in the file
+    readonly property string mediaTitle: Jellyfin.isItemUrl(source) ? MediaFiles.title(source) : (player.metaData.stringValue(MediaMetaData.Title) || MediaFiles.title(source))
     readonly property string artist: player.metaData.stringValue(MediaMetaData.ContributingArtist) || player.metaData.stringValue(MediaMetaData.AlbumArtist)
 
     // Whether playback picked up from where it was left
@@ -79,7 +80,7 @@ BigscreenUI.Page {
     MediaPlayer {
         id: player
 
-        source: root.source
+        source: Jellyfin.isItemUrl(root.source) ? Jellyfin.streamUrl(root.source) : root.source
         videoOutput: videoOutput
         audioOutput: AudioOutput {
             id: audioOutput
@@ -217,7 +218,10 @@ BigscreenUI.Page {
             if (resolution && resolution.height > 0) {
                 parts.push(i18nc("@info video height, such as 1080p", "%1p", resolution.height));
             }
-            parts.push(MediaFiles.suffix(root.source).toUpperCase());
+            const suffix = MediaFiles.suffix(root.source).toUpperCase();
+            if (suffix.length > 0) {
+                parts.push(suffix);
+            }
             if (player.playbackRate !== 1) {
                 parts.push(i18nc("@info playback speed", "%1×", player.playbackRate));
             }

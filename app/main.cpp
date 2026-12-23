@@ -25,19 +25,22 @@ int main(int argc, char *argv[])
 
     QGuiApplication application(argc, argv);
 
-    KLocalizedString::setApplicationDomain("plank-player");
-    KAboutData aboutData(u"plank-player"_s,
-                         i18n("Plank Player"),
+    KLocalizedString::setApplicationDomain("plank-stream");
+    KAboutData aboutData(u"plank-stream"_s,
+                         i18n("Plank Stream"),
                          QStringLiteral(PROJECT_VERSION),
-                         i18n("Play videos and music on the big screen"),
+                         i18n("Play videos and music from your media server and your own files on the big screen"),
                          KAboutLicense::GPL_V2,
-                         i18n("© 2021–2026 KDE Community"));
+                         i18n("© 2021–2026 KDE Community"),
+                         i18n("An independent fork of KDE's Plank Player that adds media servers such as Jellyfin. It isn't made by KDE."),
+                         u"https://github.com/plankstream/plank-stream"_s);
     aboutData.addAuthor(i18n("Aditya Mehra"), QString(), u"aix.m@outlook.com"_s);
     aboutData.addAuthor(i18n("Devin Lin"), QString(), u"devin@kde.org"_s);
+    aboutData.setBugAddress("https://github.com/plankstream/plank-stream/issues");
     aboutData.setLicense(KAboutLicense::GPL_V2, KAboutLicense::OrLaterVersions);
-    aboutData.setDesktopFileName(u"org.kde.plank-player"_s);
+    aboutData.setDesktopFileName(u"io.github.plankstream.PlankStream"_s);
     KAboutData::setApplicationData(aboutData);
-    QGuiApplication::setWindowIcon(QIcon::fromTheme(u"org.kde.plank-player"_s, QIcon(u":/org.kde.plank-player.svg"_s)));
+    QGuiApplication::setWindowIcon(QIcon::fromTheme(u"io.github.plankstream.PlankStream"_s, QIcon(u":/io.github.plankstream.PlankStream.svg"_s)));
 
     QCommandLineParser parser;
     aboutData.setupCommandLine(&parser);

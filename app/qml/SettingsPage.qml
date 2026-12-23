@@ -11,6 +11,8 @@ import org.kde.bigscreen.ui as BigscreenUI
 BigscreenUI.ScrollablePage {
     id: root
 
+    readonly property T.ApplicationWindow window: T.ApplicationWindow.window
+
     background: BigscreenUI.AmbientBackground {}
 
     ColumnLayout {
@@ -20,13 +22,43 @@ BigscreenUI.ScrollablePage {
 
         BigscreenUI.Label {
             Layout.bottomMargin: Kirigami.Units.largeSpacing
+            text: i18nc("@title", "Media Server")
+            type: BigscreenUI.Label.Section
+        }
+
+        BigscreenUI.ButtonDelegate {
+            id: serverDelegate
+
+            focus: true
+            text: Jellyfin.signedIn ? (Jellyfin.serverName || Jellyfin.server) : i18n("Connect to a media server")
+            description: Jellyfin.signedIn
+                ? i18nc("@info server type, user name and address", "Jellyfin · Signed in as %1 · %2", Jellyfin.userName, Jellyfin.server)
+                : i18n("Play the films, series and music on your Jellyfin server")
+            icon.name: "network-server-symbolic"
+
+            onClicked: root.window.connectServer()
+        }
+
+        BigscreenUI.ButtonDelegate {
+            id: signOutDelegate
+
+            visible: Jellyfin.signedIn
+            text: i18n("Sign out")
+            description: i18n("Forget the sign-in on this device")
+            icon.name: "system-log-out"
+
+            onClicked: signOutDialog.open()
+        }
+
+        BigscreenUI.Label {
+            Layout.topMargin: Kirigami.Units.gridUnit
+            Layout.bottomMargin: Kirigami.Units.largeSpacing
             text: i18nc("@title", "General")
             type: BigscreenUI.Label.Section
         }
 
         BigscreenUI.ColorSchemeDelegate {
             id: colorSchemeDelegate
-            focus: true
         }
 
         BigscreenUI.AboutDelegate {}
@@ -56,6 +88,34 @@ BigscreenUI.ScrollablePage {
             icon.name: "edit-clear-history"
 
             onClicked: clearHistoryDialog.open()
+        }
+    }
+
+    BigscreenUI.Dialog {
+        id: signOutDialog
+
+        title: i18n("Sign out of %1?", Jellyfin.serverName || Jellyfin.server)
+        standardButtons: T.Dialog.Ok | T.Dialog.Cancel
+        openFocusItem: standardButton(T.Dialog.Cancel)
+
+        onAccepted: Jellyfin.signOut()
+        onClosed: serverDelegate.forceActiveFocus()
+
+        ColumnLayout {
+            anchors.left: parent.left
+            anchors.right: parent.right
+
+            BigscreenUI.Label {
+                Layout.fillWidth: true
+                text: i18n("You'll need the password to connect again. Your watch history on this device is kept.")
+                wrapMode: Text.Wrap
+            }
+        }
+
+        Component.onCompleted: {
+            const signOutButton = standardButton(T.Dialog.Ok);
+            signOutButton.text = i18n("Sign out");
+            signOutButton.icon.name = "system-log-out";
         }
     }
 

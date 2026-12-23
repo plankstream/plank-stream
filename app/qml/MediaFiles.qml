@@ -28,12 +28,18 @@ QtObject {
     }
 
     function suffix(url: url): string {
+        if (Jellyfin.isItemUrl(url)) {
+            return "";
+        }
         const name = fileName(url);
         const dot = name.lastIndexOf(".");
         return dot > 0 ? name.slice(dot + 1).toLowerCase() : "";
     }
 
     function isAudio(url: url): bool {
+        if (Jellyfin.isItemUrl(url)) {
+            return Jellyfin.isAudioUrl(url);
+        }
         return audioSuffixes.includes(suffix(url));
     }
 
@@ -49,6 +55,9 @@ QtObject {
 
     // The file name without its folder or suffix, as a title
     function title(url: url): string {
+        if (Jellyfin.isItemUrl(url)) {
+            return Jellyfin.titleOf(url);
+        }
         const name = fileName(url);
         const dot = name.lastIndexOf(".");
         return dot > 0 ? name.slice(0, dot) : name;
@@ -56,10 +65,16 @@ QtObject {
 
     // The path of a local folder or file, for showing to the user
     function displayPath(url: url): string {
+        if (Jellyfin.isItemUrl(url)) {
+            return Jellyfin.serverName || Jellyfin.server;
+        }
         return decodeURIComponent(url.toString().replace(/^file:\/\//, ""));
     }
 
     function thumbnail(url: url): string {
+        if (Jellyfin.isItemUrl(url)) {
+            return Jellyfin.imageUrl(Jellyfin.idOf(url), "Primary", 540);
+        }
         const encoded = encodeURIComponent(url.toString());
         let hex = "";
         for (let i = 0; i < encoded.length; ++i) {

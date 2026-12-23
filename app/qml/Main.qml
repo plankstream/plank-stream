@@ -20,7 +20,7 @@ BigscreenUI.ApplicationWindow {
     minimumWidth: 500
     minimumHeight: 500
     visible: true
-    title: i18n("Plank Player")
+    title: i18n("Plank Stream")
 
     function play(url: url, queue: var): void {
         pageStack.push(playerPage, {
@@ -46,6 +46,20 @@ BigscreenUI.ApplicationWindow {
         libraryPage.focusContent();
     }
 
+    // Opens a folder, series or season from a Jellyfin server over the tabs
+    function browseServer(parentId: string, heading: string, subheading: string): void {
+        pageStack.push(jellyfinBrowsePage, {
+            parentId: parentId,
+            heading: heading,
+            subheading: subheading
+        });
+    }
+
+    // Opens the page for connecting to a media server
+    function connectServer(): void {
+        pageStack.push(mediaServerSignInPage);
+    }
+
     readonly property list<T.Action> pageActions: [
         Kirigami.Action {
             text: i18n("Home")
@@ -57,6 +71,11 @@ BigscreenUI.ApplicationWindow {
             text: i18n("Library")
             icon.name: "folder-videos"
             onTriggered: root.showPage(libraryPage)
+        },
+        Kirigami.Action {
+            text: i18n("Media Server")
+            icon.name: "network-server-symbolic"
+            onTriggered: root.showPage(mediaServerPage)
         },
         Kirigami.Action {
             text: i18n("Settings")
@@ -71,6 +90,9 @@ BigscreenUI.ApplicationWindow {
         },
         LibraryPage {
             id: libraryPage
+        },
+        MediaServerPage {
+            id: mediaServerPage
         },
         SettingsPage {
             id: settingsPage
@@ -90,10 +112,10 @@ BigscreenUI.ApplicationWindow {
             Kirigami.Icon {
                 implicitWidth: Kirigami.Units.iconSizes.medium
                 implicitHeight: Kirigami.Units.iconSizes.medium
-                source: "qrc:/org.kde.plank-player.svg"
+                source: "qrc:/io.github.plankstream.PlankStream.svg"
             }
             BigscreenUI.Label {
-                text: i18n("Plank Player")
+                text: i18n("Plank Stream")
                 type: BigscreenUI.Label.Heading
                 font.weight: Font.Light
             }
@@ -103,6 +125,16 @@ BigscreenUI.ApplicationWindow {
     Component {
         id: playerPage
         PlayerPage {}
+    }
+
+    Component {
+        id: mediaServerSignInPage
+        MediaServerSignInPage {}
+    }
+
+    Component {
+        id: jellyfinBrowsePage
+        JellyfinBrowsePage {}
     }
 
     Component.onCompleted: {
