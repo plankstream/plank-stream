@@ -1,14 +1,49 @@
-# Plank Player <img src="logo.png" width="40"/>
+# Plank Stream
 
-Media player for playing local videos and music on Plasma Bigscreen.
+A media player for the big screen that plays from your **Jellyfin** server as well as files on the computer, made for [Plasma Bigscreen](https://plasma-bigscreen.org) and other TV setups. You can use it with just a remote control.
 
-- Project page: https://invent.kde.org/plasma-bigscreen/plank-player
-- File issues: https://invent.kde.org/plasma-bigscreen/plank-player/-/work-items
-- Development channel: https://matrix.to/#/#plasma-bigscreen:kde.org
+Plank Stream is an independent fork of KDE's [Plank Player](https://invent.kde.org/plasma-bigscreen/plank-player), which plays local files. It isn't made by KDE. Plank Player stays a local player; Plank Stream adds media servers on top of it and follows its changes.
 
-#### Dependencies
+## What it adds
 
-- [bigscreen-ui](https://invent.kde.org/devinlin/bigscreen-ui) (`org.kde.bigscreen.ui`)
-- Qt 6 (Quick Controls, Multimedia)
-- KIO
-- Kirigami, KI18n
+- **Media Server** in Settings: connect to a Jellyfin server with its address, a user name and a password.
+- **Media Server tab:** your libraries, then rows of the latest shows, movies and music. Series open into seasons and episodes, and show how many episodes are left to watch.
+- **Home page:** Jellyfin's Continue watching, Next up and Recently watched, the same as on your other devices.
+- **Progress sync:** where you stopped, and what you watched, is sent to Jellyfin, and playback resumes from where you left off on any device.
+- **Show Library** switch: hide the Library tab for local files on a device that only plays from a server.
+
+Emby and Plex may follow; the settings and tabs are named "Media Server" for that reason.
+
+## Status
+
+Early (0.1). Files are played as they are (direct play): Qt Multimedia with FFmpeg handles most formats, but transcoding isn't there yet. The sign-in token is stored in the app's settings file in your home folder.
+
+## Building
+
+Dependencies:
+
+- [bigscreen-ui](https://invent.kde.org/libraries/bigscreen-ui) (`org.kde.bigscreen.ui`)
+- Qt 6.11 or later (Quick Controls, Multimedia)
+- KDE Frameworks 6.14 or later: KIO, Kirigami, KI18n, KConfig
+
+```
+cmake -B build -G Ninja -DCMAKE_INSTALL_PREFIX=/usr
+ninja -C build
+sudo ninja -C build install
+```
+
+## Following Plank Player
+
+KDE's repository is kept as the `upstream` remote, and Plank Player's own files are changed as little as possible, so its fixes can be merged:
+
+```
+git remote add upstream https://invent.kde.org/plasma-bigscreen/plank-player.git
+git fetch upstream
+git merge upstream/master
+```
+
+## Licence
+
+GPL-2.0-or-later, like Plank Player. The original authors are Aditya Mehra and Devin Lin of the KDE Community.
+
+Report problems with Plank Stream at https://github.com/plankstream/plank-stream/issues, not to KDE.
