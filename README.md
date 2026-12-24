@@ -1,4 +1,4 @@
-# Plank Stream
+# Plank Stream <img src="logo.png" width="40"/>
 
 A media player for the big screen that plays from your **Jellyfin** server as well as files on the computer, made for [Plasma Bigscreen](https://plasma-bigscreen.org) and other TV setups. You can use it with just a remote control.
 
