@@ -140,6 +140,11 @@ QtObject {
         settings.token = "";
         settings.userId = "";
         __userConfig = null;
+        // Marks and positions belong to the user signed in
+        __played = {};
+        __markedHere = {};
+        __positions = {};
+        playedRevision++;
         settings.userName = "";
     }
 
@@ -166,12 +171,21 @@ QtObject {
     signal playbackChanged()
 
     function __rememberPositions(found: var): void {
+        let changed = false;
         for (const item of found) {
-            // Fresh word from the server replaces a watched mark set here
-            delete __played[item.Id];
+            delete __markedHere[item.Id];
             if (item.UserData) {
                 __positions[item.Id] = Math.round((item.UserData.PlaybackPositionTicks ?? 0) / 10000);
+                // The latest word on whether it was watched, for cards still showing an older list
+                const played = item.UserData.Played ?? false;
+                if (__played[item.Id] !== played) {
+                    __played[item.Id] = played;
+                    changed = true;
+                }
             }
+        }
+        if (changed) {
+            playedRevision++;
         }
     }
 
@@ -252,9 +266,12 @@ QtObject {
         __positions[id] = durationMs > 0 && positionMs < durationMs * 0.9 ? positionMs : 0;
     }
 
-    // Watched marks set here since the server last listed the item, by item id, so cards can show them at once
+    // The latest known watched mark of each item by id, from marks set here and every list from the server,
+    // so a card showing a list loaded earlier, which keeps its place by not loading again, shows it right
     property var __played: ({})
-    // Goes up when a watched mark is set here, so bindings that show marks update
+    // Items marked here since the server last listed them, which start over either way
+    property var __markedHere: ({})
+    // Goes up when a watched mark changes, so bindings that show marks update
     property int playedRevision: 0
 
     // Emitted when an item was marked watched or not, once the server has taken note
@@ -272,7 +289,7 @@ QtObject {
 
     // Whether a watched mark was set here since the server last listed the item; it starts over either way
     function markedHere(item: var): bool {
-        return __played[item?.Id] !== undefined;
+        return __markedHere[item?.Id] !== undefined;
     }
 
     // Marks an item watched or not on the server, for every device; callback(error) runs once it has answered
@@ -281,6 +298,7 @@ QtObject {
         request(played ? "POST" : "DELETE", `/UserPlayedItems/${id}?userId=${settings.userId}`, null, error => {
             if (error.length === 0) {
                 __played[id] = played;
+                __markedHere[id] = true;
                 // Either way it starts from the beginning next time, as on the server
                 __positions[id] = 0;
                 playedRevision++;
