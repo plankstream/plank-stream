@@ -36,6 +36,7 @@ ecm_target_qml_sources(plank-stream SOURCES
     qml/HomePage.qml
     qml/Jellyfin.qml
     qml/JellyfinBrowsePage.qml
+    qml/JellyfinSearchPage.qml
     qml/LibraryPage.qml
     qml/Main.qml
     qml/MediaFiles.qml

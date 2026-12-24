@@ -434,6 +434,11 @@ QtObject {
         return choice;
     }
 
+    // Items of one type whose names match what was typed, best matches first, such as "Movie" or "Series"
+    function search(term: string, type: string, callback: var): void {
+        __list(`/Items?userId=${settings.userId}&searchTerm=${encodeURIComponent(term)}&recursive=true&includeItemTypes=${type}&limit=30&fields=PrimaryImageAspectRatio,ProductionYear,RunTimeTicks,ChildCount&enableImageTypes=Primary,Thumb,Backdrop&imageTypeLimit=1`, callback);
+    }
+
     // Lists for the home page, each newest first: what was left part way, the next episodes of series
     // being watched, and what was watched lately, on any device
     function __list(path: string, callback: var): void {

@@ -121,6 +121,13 @@ BigscreenUI.Page {
         }
     }
 
+    // Ctrl+F, or a remote's search button
+    Shortcut {
+        sequences: [StandardKey.Find, "Search"]
+        enabled: root.visible && Jellyfin.signedIn
+        onActivated: root.window.searchServer()
+    }
+
     Loader {
         id: loader
 
@@ -176,6 +183,20 @@ BigscreenUI.Page {
             topMargin: Kirigami.Units.gridUnit
             bottomMargin: root.contentMargins.bottom
             focus: true
+
+            // Searching the server comes first, as a button to keep the rows below quick to reach
+            FocusScope {
+                implicitHeight: searchButton.implicitHeight
+
+                BigscreenUI.Button {
+                    id: searchButton
+                    x: root.contentMargins.left
+                    focus: true
+                    text: i18n("Search")
+                    icon.name: "edit-find"
+                    onClicked: root.window.searchServer()
+                }
+            }
 
             BigscreenUI.ContentRail {
                 title: Jellyfin.serverName ? i18nc("@title server name", "Libraries on %1", Jellyfin.serverName) : i18n("Libraries")

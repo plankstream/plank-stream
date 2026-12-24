@@ -63,6 +63,13 @@ BigscreenUI.ApplicationWindow {
         });
     }
 
+    // Opens searching the media server over the tabs
+    function searchServer(): void {
+        if (Jellyfin.signedIn) {
+            pageStack.push(jellyfinSearchPage);
+        }
+    }
+
     // Opens the page for connecting to a media server
     function connectServer(): void {
         pageStack.push(mediaServerSignInPage);
@@ -164,6 +171,11 @@ BigscreenUI.ApplicationWindow {
     Component {
         id: jellyfinBrowsePage
         JellyfinBrowsePage {}
+    }
+
+    Component {
+        id: jellyfinSearchPage
+        JellyfinSearchPage {}
     }
 
     Component.onCompleted: {
