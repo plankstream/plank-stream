@@ -291,6 +291,47 @@ QtObject {
         });
     }
 
+    // What a video's end looks like: the episode after it, in its season or the next, so a series plays on
+    // wherever it was started, and where its end credits start, from a chapter named for them.
+    // callback(next, creditsMs, playsOn) runs with "" when there is no next episode and -1 when the credits
+    // aren't known; playsOn is false for films and other videos, which shouldn't go on into whatever is beside them.
+    function videoEnd(address: url, callback: var): void {
+        if (!signedIn || !isItemUrl(address) || isAudioUrl(address)) {
+            callback("", -1, true);
+            return;
+        }
+        const id = idOf(address);
+        request("GET", `/Items/${id}?userId=${settings.userId}&fields=Chapters`, null, (error, item) => {
+            const credits = __creditsStart(item);
+            if (!item) {
+                callback("", credits, true);
+                return;
+            }
+            if (item.Type !== "Episode" || !item.SeriesId) {
+                callback("", credits, item.Type === "Episode");
+                return;
+            }
+            request("GET", `/Shows/${item.SeriesId}/Episodes?userId=${settings.userId}&startItemId=${id}&limit=2&isMissing=false&${__homeFields}`, null,
+                    (failure, result) => {
+                const found = result?.Items ?? [];
+                __rememberPositions(found);
+                callback(found.length === 2 && found[0].Id === id ? itemUrl(found[1]) : "", credits, true);
+            });
+        });
+    }
+
+    // Where the end credits start in ms, from a chapter in the last quarter named for them, or -1
+    function __creditsStart(item: var): real {
+        const length = (item?.RunTimeTicks ?? 0) / 10000;
+        for (const chapter of item?.Chapters ?? []) {
+            const start = (chapter.StartPositionTicks ?? 0) / 10000;
+            if (/credit|outro|ending|end title/i.test(chapter.Name ?? "") && start >= length * 0.75 && start < length) {
+                return start;
+            }
+        }
+        return -1;
+    }
+
     // Lists for the home page, each newest first: what was left part way, the next episodes of series
     // being watched, and what was watched lately, on any device
     function __list(path: string, callback: var): void {

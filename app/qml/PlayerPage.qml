@@ -23,9 +23,49 @@ BigscreenUI.Page {
     // Start the first item from the beginning
     property bool startOver: false
 
-    readonly property int queueIndex: queue.findIndex(url => url.toString() === source.toString())
-    readonly property bool hasPrevious: queueIndex > 0
-    readonly property bool hasNext: queueIndex >= 0 && queueIndex < queue.length - 1
+    // Addresses are compared decoded, as the same one can be written with or without escapes,
+    // such as the titles in media server addresses
+    function __sameUrl(a: var, b: var): bool {
+        const decode = text => {
+            try {
+                return decodeURIComponent(text);
+            } catch (e) {
+                return text;
+            }
+        };
+        return decode(String(a)) === decode(String(b));
+    }
+
+    readonly property int queueIndex: queue.findIndex(url => __sameUrl(url, source))
+    readonly property bool hasPrevious: playsOn && queueIndex > 0
+    readonly property bool hasNext: nextSource.toString().length > 0
+
+    // Episodes and music play on through the queue; films from the media server stop at their end
+    property bool playsOn: true
+
+    // The episode after this one from the media server, when the queue has nothing after it
+    property url serverNext
+
+    // What plays after this: the next in the queue, or the next episode of a series
+    readonly property url nextSource: !playsOn ? "" : (queueIndex >= 0 && queueIndex < queue.length - 1 ? queue[queueIndex + 1] : serverNext)
+
+    // Toward the end of a video, what plays next shows with a countdown, unless it was cancelled:
+    // from the start of the end credits when the media server knows them, otherwise for the last 30 seconds
+    readonly property real remaining: player.duration - player.position
+    readonly property int upNextTime: 30000
+    property real creditsStart: -1
+    readonly property real upNextStart: creditsStart > 0 && creditsStart < player.duration ? creditsStart : player.duration - upNextTime
+    property bool __upNextCancelled: false
+    readonly property bool upNextShown: hasNext && loaded && !failed && !audioOnly && !__upNextCancelled
+                                        && player.duration > upNextTime * 2 && remaining > 0 && player.position >= upNextStart
+                                        && player.mediaStatus !== MediaPlayer.EndOfMedia
+
+    onRemainingChanged: {
+        // Going back before the end brings the countdown back
+        if (__upNextCancelled && player.position < upNextStart) {
+            __upNextCancelled = false;
+        }
+    }
 
     readonly property bool loaded: player.mediaStatus !== MediaPlayer.NoMedia && player.mediaStatus !== MediaPlayer.LoadingMedia
     readonly property bool failed: player.error !== MediaPlayer.NoError || player.mediaStatus === MediaPlayer.InvalidMedia
@@ -48,16 +88,35 @@ BigscreenUI.Page {
         onTriggered: Qt.quit()
     }
 
-    function playAt(index: int): void {
+    // Plays an item of the queue; finished counts the one playing as watched, as when skipping its credits
+    function playAt(index: int, finished: bool): void {
+        __finished = finished;
         saveProgress();
         Jellyfin.reportStopped(source, currentPosition(), player.duration);
+        __finished = false;
         startOver = false;
+        serverNext = "";
+        creditsStart = -1;
+        playsOn = true;
+        __upNextCancelled = false;
         source = queue[index];
     }
 
+    // Plays what comes next, adding the next episode from the media server to the queue
+    function playNext(finished: bool): void {
+        if (queueIndex >= 0 && queueIndex < queue.length - 1) {
+            playAt(queueIndex + 1, finished);
+        } else if (serverNext.toString().length > 0) {
+            queue = queue.concat([serverNext]);
+            playAt(queue.length - 1, finished);
+        }
+    }
+
+    property bool __finished: false
+
     // Where playback is, with the end counted as the whole length
     function currentPosition(): real {
-        return player.mediaStatus === MediaPlayer.EndOfMedia ? player.duration : player.position;
+        return __finished || player.mediaStatus === MediaPlayer.EndOfMedia ? player.duration : player.position;
     }
 
     function saveProgress(): void {
@@ -96,8 +155,10 @@ BigscreenUI.Page {
 
     BigscreenUI.BackHandler.enabled: visible
     BigscreenUI.BackHandler.onActivated: {
-        // Hide the controls first, then leave the player
-        if (overlay.shown && player.playing) {
+        // Cancel the countdown to what plays next, hide the controls, then leave the player
+        if (upNext.activeFocus) {
+            upNext.cancel();
+        } else if (overlay.shown && player.playing) {
             overlay.hide();
         } else {
             root.close();
@@ -152,9 +213,22 @@ BigscreenUI.Page {
                     toast.show(i18n("Resuming from %1", MediaFiles.formatTime(position)), "media-playback-start");
                 }
                 Jellyfin.reportStarted(root.source, resuming ? position : 0, false);
+
+                // Where the credits start, and a series plays on into its next episode, wherever it was started
+                const playing = root.source.toString();
+                Jellyfin.videoEnd(root.source, (next, credits, playsOn) => {
+                    if (root.source.toString() !== playing) {
+                        return;
+                    }
+                    root.creditsStart = credits;
+                    root.playsOn = playsOn;
+                    if (root.queueIndex === root.queue.length - 1) {
+                        root.serverNext = next;
+                    }
+                });
             } else if (mediaStatus === MediaPlayer.EndOfMedia) {
-                if (root.hasNext) {
-                    root.playAt(root.queueIndex + 1);
+                if (root.hasNext && !root.__upNextCancelled) {
+                    root.playNext(true);
                 } else {
                     root.close();
                 }
@@ -232,7 +306,7 @@ BigscreenUI.Page {
         helpfulAction: Kirigami.Action {
             text: root.hasNext ? i18n("Play next") : i18n("Go back")
             icon.name: root.hasNext ? "media-skip-forward" : "go-previous"
-            onTriggered: root.hasNext ? root.playAt(root.queueIndex + 1) : root.close()
+            onTriggered: root.hasNext ? root.playNext(false) : root.close()
         }
         onVisibleChanged: if (visible) forceActiveFocus()
     }
@@ -247,7 +321,8 @@ BigscreenUI.Page {
         Kirigami.Theme.colorSet: Kirigami.Theme.Complementary
         Kirigami.Theme.inherit: false
 
-        overline: root.queue.length > 1 ? i18nc("@info position in the play queue", "%1 of %2", root.queueIndex + 1, root.queue.length) : ""
+        // Media server items say the series, season and episode in their title instead
+        overline: root.queue.length > 1 && !Jellyfin.isItemUrl(root.source) ? i18nc("@info position in the play queue", "%1 of %2", root.queueIndex + 1, root.queue.length) : ""
         title: root.mediaTitle
         metadata: {
             const parts = [];
@@ -281,10 +356,10 @@ BigscreenUI.Page {
             if (player.position > 5000) {
                 player.setPosition(0);
             } else {
-                root.playAt(root.queueIndex - 1);
+                root.playAt(root.queueIndex - 1, false);
             }
         }
-        onNextRequested: root.playAt(root.queueIndex + 1)
+        onNextRequested: root.playNext(false)
 
         actions: [
             Kirigami.Action {
@@ -319,6 +394,28 @@ BigscreenUI.Page {
         videoOutput: videoOutput
     }
 
+    UpNextCard {
+        id: upNext
+
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.rightMargin: root.contentMargins.right
+        // Above the seek bar and buttons while the controls show
+        anchors.bottomMargin: overlay.shown ? Math.round(parent.height * 0.3) : root.contentMargins.bottom
+        width: Math.min(Kirigami.Units.gridUnit * 26, parent.width * 0.45)
+
+        shown: root.upNextShown
+        source: root.nextSource
+        timeLeft: root.remaining
+        // Takes the focus only while the controls are hidden, so it doesn't interrupt seeking
+        takeFocus: !overlay.shown
+
+        onPlayRequested: root.playNext(true)
+        onCancelRequested: root.__upNextCancelled = true
+        onFocusReleased: overlay.forceActiveFocus()
+        onControlsRequested: overlay.show()
+    }
+
     BigscreenUI.Toast {
         id: toast
     }
@@ -341,11 +438,11 @@ BigscreenUI.Page {
     Shortcut {
         sequence: "Media Next"
         enabled: root.visible && root.hasNext
-        onActivated: root.playAt(root.queueIndex + 1)
+        onActivated: root.playNext(false)
     }
     Shortcut {
         sequence: "Media Previous"
         enabled: root.visible && root.hasPrevious
-        onActivated: root.playAt(root.queueIndex - 1)
+        onActivated: root.playAt(root.queueIndex - 1, false)
     }
 }
