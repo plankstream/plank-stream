@@ -30,6 +30,7 @@ BigscreenUI.Page {
     property var serverResume: []
     property var serverNextUp: []
     property var serverRecent: []
+    property var serverFavorites: []
 
     // What the media server says was left part way comes first, as it is the same on every device
     readonly property var serverFeatured: Jellyfin.signedIn && serverResume.length > 0 ? serverResume[0] : null
@@ -39,7 +40,13 @@ BigscreenUI.Page {
             serverResume = [];
             serverNextUp = [];
             serverRecent = [];
+            serverFavorites = [];
             return;
+        }
+        if (AppSettings.showFavorites) {
+            Jellyfin.favorites((error, items) => { if (error.length === 0) root.serverFavorites = items; });
+        } else {
+            serverFavorites = [];
         }
         Jellyfin.continueWatching((error, items) => { if (error.length === 0) root.serverResume = items; });
         Jellyfin.nextUp((error, items) => { if (error.length === 0) root.serverNextUp = items; });
@@ -91,6 +98,30 @@ BigscreenUI.Page {
         // What is left part way and the next episodes change with it
         function onWatchedChanged(): void {
             root.reloadServer();
+        }
+        function onFavoritesChanged(): void {
+            root.reloadServer();
+        }
+    }
+
+    Connections {
+        target: AppSettings
+        function onShowFavoritesChanged(): void {
+            root.reloadServer();
+        }
+    }
+
+    // Folders, series and albums open as a page, films and episodes their details; the rest plays
+    function openServer(item: var): void {
+        if (Jellyfin.isFolder(item)) {
+            const title = item.Type === "Season" && item.SeriesName
+                ? i18nc("@title series name and season name", "%1 · %2", item.SeriesName, item.Name)
+                : Jellyfin.itemTitle(item);
+            window.browseServer(item.Id, title, i18n("Favorites"));
+        } else if (Jellyfin.isAudioItem(item)) {
+            window.play(Jellyfin.itemUrl(item), []);
+        } else {
+            window.showServerDetails(item, []);
         }
     }
 
@@ -173,6 +204,35 @@ BigscreenUI.Page {
                         } else {
                             root.window.browse(root.places[1].url);
                         }
+                    }
+                }
+            }
+        }
+
+        BigscreenUI.ContentRail {
+            title: i18n("Favorites")
+            visible: count > 0
+            model: root.serverFavorites
+            delegate: BigscreenUI.MediaCard {
+                id: favoriteCard
+
+                required property var modelData
+
+                artworkWidth: Math.round(Kirigami.Units.gridUnit * 10 * root.cardScale)
+                artworkHeight: Math.round(artworkWidth * 3 / 2)
+                source: Jellyfin.posterImage(modelData, Math.round(artworkHeight * 1.5))
+                placeholderIconName: Jellyfin.isAudioItem(modelData) || modelData.Type?.startsWith("Music") ? "audio-x-generic" : "video-x-generic"
+                text: modelData.Type === "Episode" ? (modelData.SeriesName ?? "") : (modelData.Name ?? "")
+                subtitle: modelData.Type === "Episode" ? Jellyfin.itemTitle(modelData)
+                                                       : (modelData.ProductionYear ? String(modelData.ProductionYear) : "")
+                watched: Jellyfin.playedRevision >= 0 && Jellyfin.canMarkWatched(modelData) && Jellyfin.isPlayed(modelData)
+
+                onClicked: root.openServer(modelData)
+                onPressAndHold: serverMenu.show(modelData, favoriteCard)
+                Keys.onPressed: event => {
+                    if (event.key === Qt.Key_Menu || event.key === Qt.Key_Info || event.key === Qt.Key_C) {
+                        serverMenu.show(modelData, favoriteCard);
+                        event.accepted = true;
                     }
                 }
             }
@@ -319,7 +379,7 @@ BigscreenUI.Page {
 
     ServerItemMenu {
         id: serverMenu
-        onOpenRequested: item => root.window.play(Jellyfin.itemUrl(item), [])
+        onOpenRequested: item => Jellyfin.isFolder(item) ? root.openServer(item) : root.window.play(Jellyfin.itemUrl(item), [])
         onDetailsRequested: item => root.window.showServerDetails(item, [])
     }
 

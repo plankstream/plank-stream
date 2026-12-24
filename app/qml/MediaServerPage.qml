@@ -381,10 +381,15 @@ BigscreenUI.Page {
                 opacity = 0;
                 arriving.start();
             }
-            Qt.callLater(() => {
-                __shownX = x;
-                __placed = true;
-            });
+        }
+        // Goes with the card, which can leave before it runs
+        Timer {
+            running: true
+            interval: 0
+            onTriggered: {
+                latestCard.__shownX = latestCard.x;
+                latestCard.__placed = true;
+            }
         }
         // A card going fades and lifts out of the way
         readonly property bool leaving: root.__leaving.includes(itemId)

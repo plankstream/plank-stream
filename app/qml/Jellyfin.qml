@@ -142,6 +142,7 @@ QtObject {
         __userConfig = null;
         // Marks and positions belong to the user signed in
         __played = {};
+        __favorites = {};
         __markedHere = {};
         __positions = {};
         playedRevision++;
@@ -177,6 +178,7 @@ QtObject {
             if (item.UserData) {
                 __positions[item.Id] = Math.round((item.UserData.PlaybackPositionTicks ?? 0) / 10000);
                 // The latest word on whether it was watched, for cards still showing an older list
+                __favorites[item.Id] = item.UserData.IsFavorite ?? false;
                 const played = item.UserData.Played ?? false;
                 if (__played[item.Id] !== played) {
                     __played[item.Id] = played;
@@ -286,6 +288,37 @@ QtObject {
 
     // Emitted when an item was marked watched or not, once the server has taken note
     signal watchedChanged(string itemId)
+
+    // Which items are favorites, by id, kept as for watched marks
+    property var __favorites: ({})
+    property int favoriteRevision: 0
+
+    // Emitted when an item was made a favorite or not, once the server has taken note
+    signal favoritesChanged(string itemId)
+
+    function isFavorite(item: var): bool {
+        const mark = __favorites[item?.Id];
+        return mark !== undefined ? mark : (item?.UserData?.IsFavorite ?? false);
+    }
+
+    function setFavorite(item: var, favorite: bool, callback: var): void {
+        const id = item.Id;
+        request(favorite ? "POST" : "DELETE", `/UserFavoriteItems/${id}?userId=${settings.userId}`, null, error => {
+            if (error.length === 0) {
+                __favorites[id] = favorite;
+                favoriteRevision++;
+                root.favoritesChanged(id);
+            }
+            if (callback) {
+                callback(error);
+            }
+        });
+    }
+
+    // Favorites of every kind, by name: films, series, episodes, albums, artists, songs and the rest
+    function favorites(callback: var): void {
+        __list(`/Items?userId=${settings.userId}&recursive=true&filters=IsFavorite&sortBy=SortName&limit=100&includeItemTypes=Movie,Series,Season,Episode,Video,MusicVideo,MusicAlbum,MusicArtist,Audio,BoxSet,Playlist&fields=PrimaryImageAspectRatio,ProductionYear,RunTimeTicks,ChildCount&enableImageTypes=Primary,Thumb,Backdrop&imageTypeLimit=1`, callback);
+    }
 
     // What can be marked watched: videos, and series and seasons, which mark every episode
     function canMarkWatched(item: var): bool {

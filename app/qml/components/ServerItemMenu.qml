@@ -52,7 +52,16 @@ BigscreenUI.Dialog {
             detailsRequested(chosen);
         }
         // Done once the focus is back on the card, so lists that refresh keep the place
-        else if (__choice === "watched") {
+        else if (__choice === "favorite") {
+            Jellyfin.setFavorite(chosen, !Jellyfin.isFavorite(chosen), error => {
+                if (error.length > 0) {
+                    root.__error = error;
+                    root.item = chosen;
+                    root.__choice = "";
+                    root.open();
+                }
+            });
+        } else if (__choice === "watched") {
             Jellyfin.setPlayed(chosen, !__played, error => {
                 if (error.length > 0) {
                     root.__error = error;
@@ -72,7 +81,7 @@ BigscreenUI.Dialog {
         BigscreenUI.Label {
             Layout.fillWidth: true
             visible: root.__error.length > 0
-            text: i18n("Couldn't change the watched mark: %1", root.__error)
+            text: i18n("Couldn't save that on the server: %1", root.__error)
             color: Kirigami.Theme.negativeTextColor
             wrapMode: Text.Wrap
         }
@@ -105,6 +114,11 @@ BigscreenUI.Dialog {
                             description: "" }
                         : { key: "watched", text: i18n("Mark as watched"), icon: "checkmark",
                             description: folder ? i18n("Every episode, on every device") : i18n("On every device") });
+                }
+                if (Jellyfin.favoriteRevision >= 0 && Jellyfin.isFavorite(root.item)) {
+                    list.push({ key: "favorite", text: i18n("Remove from favorites"), icon: "non-starred-symbolic" });
+                } else {
+                    list.push({ key: "favorite", text: i18n("Add to favorites"), icon: "starred-symbolic" });
                 }
                 return list;
             }

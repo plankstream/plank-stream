@@ -72,6 +72,17 @@ BigscreenUI.ScrollablePage {
             onToggled: AppSettings.showLibrary = checked
         }
 
+        BigscreenUI.SwitchDelegate {
+            id: showFavoritesDelegate
+
+            text: i18n("Show Favorites")
+            description: i18n("A row of the media server's favorites on Home. Add them from a card's menu (C key).")
+            icon.name: "favorite"
+            checked: AppSettings.showFavorites
+
+            onToggled: AppSettings.showFavorites = checked
+        }
+
         BigscreenUI.ComboBoxDelegate {
             id: startTabDelegate
 
