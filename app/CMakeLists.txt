@@ -51,11 +51,15 @@ ecm_target_qml_sources(plank-stream PATH components SOURCES
     qml/components/AudioBackground.qml
     qml/components/AudioCover.qml
     qml/components/Breadcrumbs.qml
+    qml/components/CardMotion.qml
     qml/components/FileCard.qml
+    qml/components/IdleRefresh.qml
     qml/components/JellyfinGrid.qml
     qml/components/LibraryHeader.qml
     qml/components/LocationsDialog.qml
     qml/components/ServerItemMenu.qml
+    qml/components/ServerRail.qml
+    qml/components/ServerRowModel.qml
     qml/components/UpNextCard.qml
     qml/components/PlaybackOptionsDrawer.qml
 )

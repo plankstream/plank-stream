@@ -32,25 +32,69 @@ BigscreenUI.Page {
     property var serverRecent: []
     property var serverFavorites: []
 
+    // The rows of them change one card at a time when they refresh, so the screen doesn't jump
+    ServerRowModel { id: resumeRows }
+    ServerRowModel { id: nextUpRows }
+    ServerRowModel { id: recentRows }
+    ServerRowModel { id: favoriteRows }
+
     // What the media server says was left part way comes first, as it is the same on every device
     readonly property var serverFeatured: Jellyfin.signedIn && serverResume.length > 0 ? serverResume[0] : null
 
-    function reloadServer(): void {
+    // Animated, cards that go fade out of the way and the rest slide over
+    function reloadServer(animated: bool): void {
         if (!Jellyfin.signedIn) {
             serverResume = [];
             serverNextUp = [];
             serverRecent = [];
             serverFavorites = [];
+            resumeRows.clear();
+            nextUpRows.clear();
+            recentRows.clear();
+            favoriteRows.clear();
             return;
         }
         if (AppSettings.showFavorites) {
-            Jellyfin.favorites((error, items) => { if (error.length === 0) root.serverFavorites = items; });
+            Jellyfin.favorites((error, items) => {
+                if (error.length === 0) {
+                    root.serverFavorites = items;
+                    favoriteRows.update(items, animated);
+                }
+            });
         } else {
             serverFavorites = [];
+            favoriteRows.clear();
         }
-        Jellyfin.continueWatching((error, items) => { if (error.length === 0) root.serverResume = items; });
-        Jellyfin.nextUp((error, items) => { if (error.length === 0) root.serverNextUp = items; });
-        Jellyfin.recentlyWatched((error, items) => { if (error.length === 0) root.serverRecent = items; });
+        Jellyfin.continueWatching((error, items) => {
+            if (error.length === 0) {
+                root.serverResume = items;
+                resumeRows.update(items, animated);
+            }
+        });
+        Jellyfin.nextUp((error, items) => {
+            if (error.length === 0) {
+                root.serverNextUp = items;
+                nextUpRows.update(items, animated);
+            }
+        });
+        Jellyfin.recentlyWatched((error, items) => {
+            if (error.length === 0) {
+                root.serverRecent = items;
+                recentRows.update(items, animated);
+            }
+        });
+    }
+
+    // After marking something watched or a favorite, the rows catch up once nothing has been done for a
+    // few seconds, so what was marked slides out of the way rather than the screen changing under the remote
+    IdleRefresh {
+        id: idleRefresh
+        blocked: serverMenu.visible || !root.visible
+        onTriggered: root.reloadServer(true)
+    }
+
+    HoverHandler {
+        onPointChanged: idleRefresh.activity()
     }
 
     // The heading and details of a server item on a card or the banner
@@ -80,34 +124,34 @@ BigscreenUI.Page {
         return played > 0 ? played / 100 : -1;
     }
 
-    Component.onCompleted: reloadServer()
+    Component.onCompleted: reloadServer(false)
     onVisibleChanged: {
         if (visible) {
-            reloadServer();
+            reloadServer(true);
         }
     }
 
     Connections {
         target: Jellyfin
         function onSignedInChanged(): void {
-            root.reloadServer();
+            root.reloadServer(false);
         }
         function onPlaybackChanged(): void {
-            root.reloadServer();
+            root.reloadServer(true);
         }
         // What is left part way and the next episodes change with it
         function onWatchedChanged(): void {
-            root.reloadServer();
+            idleRefresh.request();
         }
         function onFavoritesChanged(): void {
-            root.reloadServer();
+            idleRefresh.request();
         }
     }
 
     Connections {
         target: AppSettings
         function onShowFavoritesChanged(): void {
-            root.reloadServer();
+            root.reloadServer(false);
         }
     }
 
@@ -209,14 +253,21 @@ BigscreenUI.Page {
             }
         }
 
-        BigscreenUI.ContentRail {
+        ServerRail {
             title: i18n("Favorites")
             visible: count > 0
-            model: root.serverFavorites
+            rows: favoriteRows
             delegate: BigscreenUI.MediaCard {
                 id: favoriteCard
 
-                required property var modelData
+                required property string itemId
+                readonly property var modelData: favoriteRows.itemFor(itemId)
+
+                CardMotion {
+                    card: favoriteCard
+                    rows: favoriteRows
+                    itemId: favoriteCard.itemId
+                }
 
                 artworkWidth: Math.round(Kirigami.Units.gridUnit * 10 * root.cardScale)
                 artworkHeight: Math.round(artworkWidth * 3 / 2)
@@ -238,22 +289,24 @@ BigscreenUI.Page {
             }
         }
 
-        BigscreenUI.ContentRail {
+        ServerRail {
             title: i18n("Continue watching")
             visible: count > 0
-            model: root.serverResume
+            rows: resumeRows
             delegate: ServerCard {
+                rows: resumeRows
                 wide: true
                 scale: root.cardScale
                 progress: root.serverProgress(modelData)
             }
         }
 
-        BigscreenUI.ContentRail {
+        ServerRail {
             title: i18n("Next up")
             visible: count > 0
-            model: root.serverNextUp
+            rows: nextUpRows
             delegate: ServerCard {
+                rows: nextUpRows
                 wide: true
                 scale: root.cardScale
             }
@@ -322,11 +375,12 @@ BigscreenUI.Page {
             }
         }
 
-        BigscreenUI.ContentRail {
+        ServerRail {
             title: i18n("Recently watched")
             visible: count > 0
-            model: root.serverRecent
+            rows: recentRows
             delegate: ServerCard {
+                rows: recentRows
                 wide: false
                 scale: root.cardScale
                 watched: true
@@ -353,9 +407,17 @@ BigscreenUI.Page {
 
     // A card for an item from the media server, which plays it
     component ServerCard: BigscreenUI.MediaCard {
-        id: card
+        id: serverCard
 
-        required property var modelData
+        required property string itemId
+        property ServerRowModel rows
+        readonly property var modelData: rows.itemFor(itemId)
+
+        CardMotion {
+            card: serverCard
+            rows: serverCard.rows
+            itemId: serverCard.itemId
+        }
         property bool wide: true
         property real scale: 1
 
@@ -368,10 +430,10 @@ BigscreenUI.Page {
 
         onClicked: root.window.play(Jellyfin.itemUrl(modelData), [])
         // Menu, Info, C (keyboards without a Menu key) or a long press for more, such as marking it watched
-        onPressAndHold: serverMenu.show(modelData, card)
+        onPressAndHold: serverMenu.show(modelData, serverCard)
         Keys.onPressed: event => {
             if (event.key === Qt.Key_Menu || event.key === Qt.Key_Info || event.key === Qt.Key_C) {
-                serverMenu.show(modelData, card);
+                serverMenu.show(modelData, serverCard);
                 event.accepted = true;
             }
         }
