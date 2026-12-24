@@ -139,6 +139,7 @@ QtObject {
         }
         settings.token = "";
         settings.userId = "";
+        __userConfig = null;
         settings.userName = "";
     }
 
@@ -330,6 +331,107 @@ QtObject {
             }
         }
         return -1;
+    }
+
+    // The signed in user's playback settings on the server, such as the audio language, fetched once
+    property var __userConfig: null
+
+    function __withUserConfig(callback: var): void {
+        if (__userConfig) {
+            callback(__userConfig);
+            return;
+        }
+        request("GET", `/Users/${settings.userId}`, null, (error, user) => {
+            if (user?.Configuration) {
+                __userConfig = user.Configuration;
+            }
+            callback(user?.Configuration ?? {});
+        });
+    }
+
+    // Language codes as media files and the server write them, which have two spellings for some languages
+    readonly property var __languageCodes: ({
+        en: ["eng"], de: ["deu", "ger"], fr: ["fra", "fre"], es: ["spa"], it: ["ita"], nl: ["nld", "dut"],
+        pt: ["por"], sv: ["swe"], da: ["dan"], nb: ["nob", "nor"], nn: ["nno", "nor"], no: ["nor", "nob"],
+        fi: ["fin"], pl: ["pol"], cs: ["ces", "cze"], hu: ["hun"], ro: ["ron", "rum"], el: ["ell", "gre"],
+        tr: ["tur"], ru: ["rus"], uk: ["ukr"], ja: ["jpn"], zh: ["zho", "chi"], ko: ["kor"], ar: ["ara"],
+        he: ["heb"], hi: ["hin"]
+    })
+
+    // The spellings of a language given as a 2 or 3 letter code
+    function __languageSpellings(code: string): var {
+        const lower = (code ?? "").toLowerCase();
+        if (lower.length === 0) {
+            return [];
+        }
+        if (__languageCodes[lower]) {
+            return __languageCodes[lower];
+        }
+        for (const spellings of Object.values(__languageCodes)) {
+            if (spellings.includes(lower)) {
+                return spellings;
+            }
+        }
+        return [lower];
+    }
+
+    // Which audio and subtitle tracks to start with, by the user's languages on the server, or the language
+    // of this computer when none is set there. callback(choice) gets { audio, subtitle } as positions among
+    // the file's own audio and subtitle tracks, the same order the player lists them in; -1 for subtitle
+    // means none, and a missing entry means to leave the file's choice.
+    function trackChoice(address: url, callback: var): void {
+        if (!signedIn || !isItemUrl(address) || isAudioUrl(address)) {
+            callback({});
+            return;
+        }
+        __withUserConfig(config => {
+            request("GET", `/Items/${idOf(address)}?userId=${settings.userId}&fields=MediaStreams`, null, (error, item) => {
+                callback(__chooseTracks(item?.MediaStreams ?? [], config));
+            });
+        });
+    }
+
+    function __chooseTracks(streams: var, config: var): var {
+        const audio = streams.filter(stream => stream.Type === "Audio" && !stream.IsExternal);
+        const subtitles = streams.filter(stream => stream.Type === "Subtitle" && !stream.IsExternal);
+        const audioLanguage = __languageSpellings(config.AudioLanguagePreference || Qt.locale().name.split("_")[0]);
+        const subtitleLanguage = config.SubtitleLanguagePreference ? __languageSpellings(config.SubtitleLanguagePreference) : audioLanguage;
+        const speaks = (stream, language) => language.includes((stream.Language ?? "").toLowerCase());
+        const choice = {};
+
+        // The default track among those in the language, or the first of them
+        const inLanguage = audio.filter(stream => speaks(stream, audioLanguage));
+        const chosenAudio = inLanguage.find(stream => stream.IsDefault) ?? inLanguage[0];
+        if (chosenAudio) {
+            choice.audio = audio.indexOf(chosenAudio);
+        }
+        const understood = chosenAudio !== undefined;
+
+        const forced = subtitles.find(stream => stream.IsForced && speaks(stream, subtitleLanguage));
+        const full = subtitles.find(stream => !stream.IsForced && speaks(stream, subtitleLanguage));
+        switch (config.SubtitleMode) {
+        case "None":
+            choice.subtitle = -1;
+            break;
+        case "Always":
+            choice.subtitle = subtitles.indexOf(full ?? forced);
+            break;
+        case "OnlyForced":
+            choice.subtitle = subtitles.indexOf(forced);
+            break;
+        case "Smart":
+            // Subtitles only when the audio isn't in a language understood
+            choice.subtitle = subtitles.indexOf(understood ? forced : (full ?? forced));
+            break;
+        default:
+            // With audio in a language understood, only forced subtitles in it, such as for foreign lines;
+            // otherwise the file's own choice
+            if (understood) {
+                choice.subtitle = subtitles.indexOf(forced);
+            }
+            break;
+        }
+        return choice;
     }
 
     // Lists for the home page, each newest first: what was left part way, the next episodes of series

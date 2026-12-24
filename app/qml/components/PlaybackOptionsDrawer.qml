@@ -23,6 +23,8 @@ BigscreenUI.ContextDrawer {
 
     required property MediaPlayer player
     required property VideoOutput videoOutput
+    // The item playing, to keep its track choices for; the player may stream it from another address
+    required property url source
 
     property int section: PlaybackOptionsDrawer.AudioTrack
     property var currentValue: undefined
@@ -94,19 +96,19 @@ BigscreenUI.ContextDrawer {
         switch (section) {
         case PlaybackOptionsDrawer.AudioTrack:
             player.activeAudioTrack = value;
-            PlaybackSettings.save(player.source, { audioTrack: value });
+            PlaybackSettings.save(root.source, { audioTrack: value });
             break;
         case PlaybackOptionsDrawer.Subtitles:
             player.activeSubtitleTrack = value;
-            PlaybackSettings.save(player.source, { subtitleTrack: value });
+            PlaybackSettings.save(root.source, { subtitleTrack: value });
             break;
         case PlaybackOptionsDrawer.Speed:
             player.playbackRate = value;
-            PlaybackSettings.save(player.source, { playbackRate: value });
+            PlaybackSettings.save(root.source, { playbackRate: value });
             break;
         case PlaybackOptionsDrawer.Picture:
             videoOutput.fillMode = value;
-            PlaybackSettings.save(player.source, { fillMode: value });
+            PlaybackSettings.save(root.source, { fillMode: value });
             break;
         }
         currentValue = value;

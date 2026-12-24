@@ -305,6 +305,24 @@ BigscreenUI.Page {
                     activeSubtitleTrack = settings.subtitleTrack;
                 }
 
+                // Tracks not picked here start in the user's language, rather than whatever the file has first
+                const pickedAudio = settings.audioTrack !== undefined;
+                const pickedSubtitle = settings.subtitleTrack !== undefined;
+                if (!pickedAudio || !pickedSubtitle) {
+                    const playing = root.source.toString();
+                    Jellyfin.trackChoice(root.source, choice => {
+                        if (root.source.toString() !== playing) {
+                            return;
+                        }
+                        if (!pickedAudio && choice.audio !== undefined && choice.audio < audioTracks.length && choice.audio !== activeAudioTrack) {
+                            activeAudioTrack = choice.audio;
+                        }
+                        if (!pickedSubtitle && choice.subtitle !== undefined && choice.subtitle < subtitleTracks.length) {
+                            activeSubtitleTrack = choice.subtitle;
+                        }
+                    });
+                }
+
                 // A media server knows where it was left on any device, so it comes first for its items
                 const serverPosition = Jellyfin.serverPosition(root.source);
                 const position = root.startOver ? 0 : (serverPosition >= 0 ? serverPosition : History.resumePosition(root.source));
@@ -497,6 +515,8 @@ BigscreenUI.Page {
     PlaybackOptionsDrawer {
         id: optionsDrawer
         player: player
+        // Choices are kept for the item, not the address it streams from, which has the sign-in in it
+        source: root.source
         videoOutput: videoOutput
     }
 
