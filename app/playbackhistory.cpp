@@ -299,9 +299,28 @@ void HistoryFilterModel::setFilter(Filter filter)
     Q_EMIT filterChanged();
 }
 
+bool HistoryFilterModel::localOnly() const
+{
+    return m_localOnly;
+}
+
+void HistoryFilterModel::setLocalOnly(bool localOnly)
+{
+    if (m_localOnly == localOnly) {
+        return;
+    }
+    beginFilterChange();
+    m_localOnly = localOnly;
+    endFilterChange(Direction::Rows);
+    Q_EMIT localOnlyChanged();
+}
+
 bool HistoryFilterModel::filterAcceptsRow(int sourceRow, const QModelIndex &sourceParent) const
 {
     const QModelIndex index = sourceModel()->index(sourceRow, 0, sourceParent);
+    if (m_localOnly && index.data(PlaybackHistory::UrlRole).toUrl().scheme() == u"jellyfin"_s) {
+        return false;
+    }
     switch (m_filter) {
     case Unfinished:
         return index.data(PlaybackHistory::ProgressRole).toReal() > 0;

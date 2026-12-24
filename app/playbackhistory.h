@@ -110,6 +110,8 @@ class HistoryFilterModel : public QSortFilterProxyModel
     QML_ELEMENT
 
     Q_PROPERTY(Filter filter READ filter WRITE setFilter NOTIFY filterChanged)
+    // Whether to leave out media server items, which the home page shows from the server instead
+    Q_PROPERTY(bool localOnly READ localOnly WRITE setLocalOnly NOTIFY localOnlyChanged)
 
 public:
     enum Filter {
@@ -123,12 +125,17 @@ public:
     Filter filter() const;
     void setFilter(Filter filter);
 
+    bool localOnly() const;
+    void setLocalOnly(bool localOnly);
+
 Q_SIGNALS:
     void filterChanged();
+    void localOnlyChanged();
 
 protected:
     bool filterAcceptsRow(int sourceRow, const QModelIndex &sourceParent) const override;
 
 private:
     Filter m_filter = Unfinished;
+    bool m_localOnly = false;
 };

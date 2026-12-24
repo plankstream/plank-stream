@@ -61,6 +61,17 @@ BigscreenUI.ScrollablePage {
             id: colorSchemeDelegate
         }
 
+        BigscreenUI.SwitchDelegate {
+            id: showLibraryDelegate
+
+            text: i18n("Show Library")
+            description: i18n("The Library tab plays videos and music stored on this computer")
+            icon.name: "folder-videos"
+            checked: AppSettings.showLibrary
+
+            onToggled: AppSettings.showLibrary = checked
+        }
+
         BigscreenUI.AboutDelegate {}
 
         BigscreenUI.Label {

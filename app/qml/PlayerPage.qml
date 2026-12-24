@@ -38,21 +38,40 @@ BigscreenUI.Page {
     // Whether playback picked up from where it was left
     property bool __resumed: false
 
+    // Whether the window is closing, waiting for a media server to note where playback stopped
+    property bool __closing: false
+
+    // Closes anyway when the media server doesn't answer
+    Timer {
+        id: quitTimer
+        interval: 3000
+        onTriggered: Qt.quit()
+    }
+
     function playAt(index: int): void {
         saveProgress();
+        Jellyfin.reportStopped(source, currentPosition(), player.duration);
         startOver = false;
         source = queue[index];
     }
 
+    // Where playback is, with the end counted as the whole length
+    function currentPosition(): real {
+        return player.mediaStatus === MediaPlayer.EndOfMedia ? player.duration : player.position;
+    }
+
     function saveProgress(): void {
         if (player.duration > 0) {
-            const position = player.mediaStatus === MediaPlayer.EndOfMedia ? player.duration : player.position;
+            const position = currentPosition();
             History.update(source, mediaTitle, position, player.duration);
+            // Tell a media server too, for its Continue watching on other devices
+            Jellyfin.reportProgress(source, position, !player.playing);
         }
     }
 
     function close(): void {
         saveProgress();
+        Jellyfin.reportStopped(source, currentPosition(), player.duration);
         T.StackView.view.pop();
     }
 
@@ -60,8 +79,18 @@ BigscreenUI.Page {
 
     Connections {
         target: root.T.ApplicationWindow.window
-        function onClosing(): void {
+        function onClosing(close: var): void {
             root.saveProgress();
+            if (!Jellyfin.isItemUrl(root.source) || root.__closing) {
+                return;
+            }
+            // A media server saves where it was left only when told playback stopped, so wait for it to answer
+            root.__closing = true;
+            close.accepted = false;
+            player.pause();
+            const quit = () => Qt.quit();
+            Jellyfin.reportStopped(root.source, root.currentPosition(), player.duration, quit);
+            quitTimer.start();
         }
     }
 
@@ -91,6 +120,13 @@ BigscreenUI.Page {
             play();
         }
 
+        // Pausing and playing again save where it is, and tell a media server at once
+        onPlayingChanged: {
+            if (root.__resumed) {
+                root.saveProgress();
+            }
+        }
+
         onMediaStatusChanged: {
             if (mediaStatus === MediaPlayer.LoadedMedia && !root.__resumed) {
                 root.__resumed = true;
@@ -106,12 +142,16 @@ BigscreenUI.Page {
                     activeSubtitleTrack = settings.subtitleTrack;
                 }
 
-                const position = root.startOver ? 0 : History.resumePosition(root.source);
+                // A media server knows where it was left on any device, so it comes first for its items
+                const serverPosition = Jellyfin.serverPosition(root.source);
+                const position = root.startOver ? 0 : (serverPosition >= 0 ? serverPosition : History.resumePosition(root.source));
                 // Not worth resuming right at the start
-                if (position > 10000 && seekable) {
+                const resuming = position > 10000 && seekable;
+                if (resuming) {
                     setPosition(position);
                     toast.show(i18n("Resuming from %1", MediaFiles.formatTime(position)), "media-playback-start");
                 }
+                Jellyfin.reportStarted(root.source, resuming ? position : 0, false);
             } else if (mediaStatus === MediaPlayer.EndOfMedia) {
                 if (root.hasNext) {
                     root.playAt(root.queueIndex + 1);

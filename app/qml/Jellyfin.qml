@@ -151,7 +151,175 @@ QtObject {
     function items(parentId: string, callback: var): void {
         const fields = "PrimaryImageAspectRatio,ProductionYear,RunTimeTicks,ChildCount";
         request("GET", `/Items?userId=${settings.userId}&parentId=${parentId}&sortBy=SortName&sortOrder=Ascending&fields=${fields}&enableImageTypes=Primary,Thumb,Backdrop&imageTypeLimit=1`, null,
-                (error, result) => callback(error, result?.Items ?? []));
+                (error, result) => {
+            const found = result?.Items ?? [];
+            __rememberPositions(found);
+            callback(error, found);
+        });
+    }
+
+    // Where the server says each item was left, in ms by item id, from other players too
+    property var __positions: ({})
+
+    // Emitted when playback stopped and the server has taken note, so lists can show it
+    signal playbackChanged()
+
+    function __rememberPositions(found: var): void {
+        for (const item of found) {
+            if (item.UserData) {
+                __positions[item.Id] = Math.round((item.UserData.PlaybackPositionTicks ?? 0) / 10000);
+            }
+        }
+    }
+
+    // Where the server says an item was left, in ms: 0 when it was watched or not started, -1 when not known
+    function serverPosition(address: url): real {
+        return isItemUrl(address) ? (__positions[idOf(address)] ?? -1) : -1;
+    }
+
+    // Asks the server where an item was left, as it may have been played on another device since; callback() runs either way
+    function refreshPosition(address: url, callback: var): void {
+        if (!signedIn || !isItemUrl(address)) {
+            callback();
+            return;
+        }
+        request("GET", `/Items/${idOf(address)}?userId=${settings.userId}`, null, (error, item) => {
+            if (item) {
+                __rememberPositions([item]);
+            }
+            callback();
+        });
+    }
+
+    // Playback reports, so the server knows what is playing and where it was left, for its
+    // Continue watching and watched marks on every device. Addresses that aren't server items are ignored.
+    property var __playSessions: ({})
+
+    function __report(path: string, address: url, positionMs: real, extra: var, callback: var): void {
+        if (!signedIn || !isItemUrl(address)) {
+            if (callback) {
+                callback();
+            }
+            return;
+        }
+        const id = idOf(address);
+        const body = Object.assign({
+            ItemId: id,
+            PositionTicks: Math.max(0, Math.round(positionMs * 10000)),
+            PlaySessionId: __playSessions[id] ?? "",
+            PlayMethod: "DirectPlay",
+            CanSeek: true
+        }, extra);
+        request("POST", path, body, () => {
+            if (callback) {
+                callback();
+            }
+        });
+    }
+
+    function reportStarted(address: url, positionMs: real, paused: bool): void {
+        if (!isItemUrl(address)) {
+            return;
+        }
+        __playSessions[idOf(address)] = __deviceId().slice(0, 8) + Date.now().toString(16);
+        __report("/Sessions/Playing", address, positionMs, { IsPaused: paused });
+    }
+
+    function reportProgress(address: url, positionMs: real, paused: bool): void {
+        __report("/Sessions/Playing/Progress", address, positionMs, { IsPaused: paused, EventName: paused ? "pause" : "timeupdate" });
+    }
+
+    // The server saves where an item was left only when it stops; callback() runs once it has answered
+    function reportStopped(address: url, positionMs: real, durationMs: real, callback: var): void {
+        if (!isItemUrl(address)) {
+            if (callback) {
+                callback();
+            }
+            return;
+        }
+        const id = idOf(address);
+        __report("/Sessions/Playing/Stopped", address, positionMs, {}, () => {
+            root.playbackChanged();
+            if (callback) {
+                callback();
+            }
+        });
+        delete __playSessions[id];
+        // Keep in step with the server, which counts the last tenth as watched and starts it over next time
+        __positions[id] = durationMs > 0 && positionMs < durationMs * 0.9 ? positionMs : 0;
+    }
+
+    // Lists for the home page, each newest first: what was left part way, the next episodes of series
+    // being watched, and what was watched lately, on any device
+    function __list(path: string, callback: var): void {
+        request("GET", path, null, (error, result) => {
+            const found = result?.Items ?? [];
+            __rememberPositions(found);
+            callback(error, found);
+        });
+    }
+
+    readonly property string __homeFields: "fields=PrimaryImageAspectRatio,ProductionYear,RunTimeTicks&enableImageTypes=Primary,Thumb,Backdrop&imageTypeLimit=1"
+
+    function continueWatching(callback: var): void {
+        __list(`/UserItems/Resume?userId=${settings.userId}&limit=24&mediaTypes=Video&${__homeFields}`, callback);
+    }
+
+    function nextUp(callback: var): void {
+        __list(`/Shows/NextUp?userId=${settings.userId}&limit=24&${__homeFields}`, callback);
+    }
+
+    function recentlyWatched(callback: var): void {
+        __list(`/Items?userId=${settings.userId}&recursive=true&filters=IsPlayed&sortBy=DatePlayed&sortOrder=Descending&limit=24&includeItemTypes=Movie,Episode,Video&${__homeFields}`, callback);
+    }
+
+    // What was added to a library lately, newest first; new episodes come grouped by season or series
+    function latest(parentId: string, callback: var): void {
+        request("GET", `/Items/Latest?userId=${settings.userId}&parentId=${parentId}&limit=24&fields=PrimaryImageAspectRatio,ProductionYear,RunTimeTicks,ChildCount&enableImageTypes=Primary,Thumb,Backdrop&imageTypeLimit=1`, null,
+                (error, result) => {
+            const found = Array.isArray(result) ? result : [];
+            __rememberPositions(found);
+            callback(error, found);
+        });
+    }
+
+    // A poster for rows of tall cards: episodes and seasons show their series' poster when they have none
+    function posterImage(item: var, maxHeight: int): string {
+        if (item.Type === "Episode" && item.SeriesId && item.SeriesPrimaryImageTag) {
+            return imageUrl(item.SeriesId, "Primary", maxHeight);
+        }
+        if (item.ImageTags?.Primary) {
+            return imageUrl(item.Id, "Primary", maxHeight);
+        }
+        if (item.SeriesId) {
+            return imageUrl(item.SeriesId, "Primary", maxHeight);
+        }
+        return itemImage(item, maxHeight);
+    }
+
+    // A wide picture for rows of 16:9 cards: an episode's own still, a film's backdrop
+    function wideImage(item: var, maxHeight: int): string {
+        if (item.Type === "Episode" && item.ImageTags?.Primary) {
+            return imageUrl(item.Id, "Primary", maxHeight);
+        }
+        if (item.ImageTags?.Thumb) {
+            return imageUrl(item.Id, "Thumb", maxHeight);
+        }
+        if (item.BackdropImageTags?.length > 0) {
+            return imageUrl(item.Id, "Backdrop", maxHeight);
+        }
+        if (item.ParentThumbItemId) {
+            return imageUrl(item.ParentThumbItemId, "Thumb", maxHeight);
+        }
+        if (item.ParentBackdropItemId) {
+            return imageUrl(item.ParentBackdropItemId, "Backdrop", maxHeight);
+        }
+        return itemImage(item, maxHeight);
+    }
+
+    // The title of an item where its series isn't shown around it
+    function fullTitle(item: var): string {
+        return titleOf(itemUrl(item));
     }
 
     function isFolder(item: var): bool {

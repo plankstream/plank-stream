@@ -26,18 +26,30 @@ FocusScope {
     property bool loading: false
     property string error: ""
 
-    function reload(): void {
+    // Loads the items again; quietly keeps the current ones and place when only refreshing
+    function reload(refreshing: bool): void {
         if (!Jellyfin.signedIn) {
             items = [];
             return;
         }
-        loading = true;
+        loading = !refreshing;
         error = "";
+        const index = grid.currentIndex;
+        const hadFocus = grid.activeFocus;
         const done = (failure, result) => {
             loading = false;
+            if (refreshing && failure.length > 0) {
+                return;
+            }
             error = failure;
             items = result;
-            if (grid.activeFocus || root.activeFocus) {
+            if (refreshing) {
+                grid.currentIndex = Math.min(index, grid.count - 1);
+                grid.positionViewAtIndex(grid.currentIndex, GridView.Contain);
+                if (hadFocus) {
+                    grid.currentItem?.forceActiveFocus();
+                }
+            } else if (grid.activeFocus || root.activeFocus) {
                 root.focusContent();
             }
         };
@@ -75,6 +87,12 @@ FocusScope {
 
     function subtitleFor(item: var): string {
         if (Jellyfin.isFolder(item)) {
+            // Series and seasons say how much is left to watch
+            const unwatched = item.UserData?.UnplayedItemCount ?? 0;
+            if ((item.Type === "Series" || item.Type === "Season") && (item.UserData?.Played || unwatched > 0)) {
+                const left = unwatched > 0 ? i18ncp("@info episodes not watched yet", "%1 unwatched", "%1 unwatched", unwatched) : i18n("Watched");
+                return item.Type === "Series" && item.ProductionYear ? i18nc("@info year and what is left to watch", "%1 · %2", item.ProductionYear, left) : left;
+            }
             if (item.Type === "Series" && item.ProductionYear) {
                 return String(item.ProductionYear);
             }
@@ -98,12 +116,22 @@ FocusScope {
         }
     }
 
-    Component.onCompleted: reload()
+    Component.onCompleted: reload(false)
+
+    // Watched marks and progress change on other devices too, so refresh when shown again
+    onVisibleChanged: {
+        if (visible && items.length > 0) {
+            reload(true);
+        }
+    }
 
     Connections {
         target: Jellyfin
         function onSignedInChanged(): void {
-            root.reload();
+            root.reload(false);
+        }
+        function onPlaybackChanged(): void {
+            root.reload(true);
         }
     }
 
@@ -163,19 +191,16 @@ FocusScope {
             placeholderIconName: folder ? "folder-videos" : (Jellyfin.isAudioItem(modelData) ? "audio-x-generic" : "video-x-generic")
             text: Jellyfin.itemTitle(modelData)
             subtitle: root.subtitleFor(modelData)
-            // What was watched here, else what the server knows from other players
+            // The server knows what was watched on every device
             progress: {
                 if (folder) {
                     return -1;
                 }
-                const local = History.progress(itemUrl);
-                if (local > 0) {
-                    return local;
-                }
                 const played = modelData.UserData?.PlayedPercentage ?? 0;
                 return played > 0 ? played / 100 : -1;
             }
-            watched: !folder && (modelData.UserData?.Played ?? false)
+            // Series and seasons count as watched when every episode is
+            watched: modelData.UserData?.Played ?? false
 
             onClicked: root.open(modelData)
         }
@@ -206,7 +231,7 @@ FocusScope {
                 text: i18n("Try again")
                 icon.name: "view-refresh"
                 visible: root.error.length > 0
-                onTriggered: root.reload()
+                onTriggered: root.reload(false)
             }
 
         }

@@ -26,9 +26,76 @@ BigscreenUI.Page {
 
     readonly property var featured: History.lastUnfinished ?? null
 
+    // From the media server, on every device: left part way, next episodes, watched lately
+    property var serverResume: []
+    property var serverNextUp: []
+    property var serverRecent: []
+
+    // What the media server says was left part way comes first, as it is the same on every device
+    readonly property var serverFeatured: Jellyfin.signedIn && serverResume.length > 0 ? serverResume[0] : null
+
+    function reloadServer(): void {
+        if (!Jellyfin.signedIn) {
+            serverResume = [];
+            serverNextUp = [];
+            serverRecent = [];
+            return;
+        }
+        Jellyfin.continueWatching((error, items) => { if (error.length === 0) root.serverResume = items; });
+        Jellyfin.nextUp((error, items) => { if (error.length === 0) root.serverNextUp = items; });
+        Jellyfin.recentlyWatched((error, items) => { if (error.length === 0) root.serverRecent = items; });
+    }
+
+    // The heading and details of a server item on a card or the banner
+    function serverText(item: var): string {
+        return item.SeriesName || item.Name || "";
+    }
+
+    function serverSubtitle(item: var): string {
+        const parts = [];
+        if (item.Type === "Episode") {
+            parts.push(item.ParentIndexNumber !== undefined && item.IndexNumber !== undefined
+                ? i18nc("@info season and episode numbers, episode name", "S%1E%2 · %3", item.ParentIndexNumber, item.IndexNumber, item.Name)
+                : item.Name);
+        }
+        const position = (item.UserData?.PlaybackPositionTicks ?? 0) / 10000;
+        const duration = (item.RunTimeTicks ?? 0) / 10000;
+        if (position > 0 && duration > 0) {
+            parts.push(MediaFiles.formatRemaining(position, duration));
+        } else if (duration > 0 && item.Type !== "Episode") {
+            parts.push(MediaFiles.formatTime(duration));
+        }
+        return parts.join(" · ");
+    }
+
+    function serverProgress(item: var): real {
+        const played = item.UserData?.PlayedPercentage ?? 0;
+        return played > 0 ? played / 100 : -1;
+    }
+
+    Component.onCompleted: reloadServer()
+    onVisibleChanged: {
+        if (visible) {
+            reloadServer();
+        }
+    }
+
+    Connections {
+        target: Jellyfin
+        function onSignedInChanged(): void {
+            root.reloadServer();
+        }
+        function onPlaybackChanged(): void {
+            root.reloadServer();
+        }
+    }
+
     readonly property url backdropSource: {
         if (rails.currentIndex > 0) {
             return rails.currentItem?.currentItem?.source ?? "";
+        }
+        if (serverFeatured) {
+            return Jellyfin.wideImage(serverFeatured, 1080);
         }
         return featured ? MediaFiles.thumbnail(featured.url) : "";
     }
@@ -68,27 +135,36 @@ BigscreenUI.Page {
                 width: Math.min(parent.width - root.contentMargins.left - root.contentMargins.right,
                                 Math.max(Math.round(parent.width * 0.55), Kirigami.Units.gridUnit * 24))
 
-                overline: root.featured ? i18n("Continue watching") : i18n("Welcome")
-                title: root.featured ? root.featured.title : i18n("Play your media")
-                metadata: root.featured ? root.metadataFor(root.featured) : []
+                overline: root.serverFeatured || root.featured ? i18n("Continue watching") : i18n("Welcome")
+                title: root.serverFeatured ? root.serverText(root.serverFeatured) : (root.featured ? root.featured.title : i18n("Play your media"))
+                metadata: root.serverFeatured ? [root.serverSubtitle(root.serverFeatured)].filter(part => part.length > 0)
+                                              : (root.featured ? root.metadataFor(root.featured) : [])
 
                 BigscreenUI.Button {
                     focus: true
-                    text: root.featured ? i18n("Resume") : i18n("Browse videos")
-                    icon.name: root.featured ? "media-playback-start" : "folder-videos"
+                    text: root.serverFeatured || root.featured ? i18n("Resume") : (AppSettings.showLibrary ? i18n("Browse videos") : i18n("Browse media server"))
+                    icon.name: root.serverFeatured || root.featured ? "media-playback-start" : (AppSettings.showLibrary ? "folder-videos" : "network-server-symbolic")
                     onClicked: {
-                        if (root.featured) {
+                        if (root.serverFeatured) {
+                            root.window.play(Jellyfin.itemUrl(root.serverFeatured), []);
+                        } else if (root.featured) {
                             root.window.play(root.featured.url, []);
-                        } else {
+                        } else if (AppSettings.showLibrary) {
                             root.window.browse(root.places[0].url);
+                        } else {
+                            root.window.browseMediaServer();
                         }
                     }
                 }
                 BigscreenUI.Button {
-                    text: root.featured ? i18n("Start over") : i18n("Browse music")
-                    icon.name: root.featured ? "media-playlist-repeat" : "folder-music"
+                    // Without the Library there is nothing to browse for music here
+                    visible: root.serverFeatured || root.featured || AppSettings.showLibrary
+                    text: root.serverFeatured || root.featured ? i18n("Start over") : i18n("Browse music")
+                    icon.name: root.serverFeatured || root.featured ? "media-playlist-repeat" : "folder-music"
                     onClicked: {
-                        if (root.featured) {
+                        if (root.serverFeatured) {
+                            root.window.playFromStart(Jellyfin.itemUrl(root.serverFeatured));
+                        } else if (root.featured) {
                             root.window.playFromStart(root.featured.url);
                         } else {
                             root.window.browse(root.places[1].url);
@@ -99,11 +175,35 @@ BigscreenUI.Page {
         }
 
         BigscreenUI.ContentRail {
-            id: continueRail
             title: i18n("Continue watching")
+            visible: count > 0
+            model: root.serverResume
+            delegate: ServerCard {
+                wide: true
+                scale: root.cardScale
+                progress: root.serverProgress(modelData)
+            }
+        }
+
+        BigscreenUI.ContentRail {
+            title: i18n("Next up")
+            visible: count > 0
+            model: root.serverNextUp
+            delegate: ServerCard {
+                wide: true
+                scale: root.cardScale
+            }
+        }
+
+        BigscreenUI.ContentRail {
+            id: continueRail
+            // Beside the media server's rows, these are only what was played here
+            title: Jellyfin.signedIn ? i18n("Continue on this computer") : i18n("Continue watching")
             model: HistoryFilterModel {
                 sourceModel: History
                 filter: HistoryFilterModel.Unfinished
+                // The media server's own rows show its items
+                localOnly: Jellyfin.signedIn
             }
             delegate: BigscreenUI.MediaCard {
                 required property historyEntry entry
@@ -129,10 +229,11 @@ BigscreenUI.Page {
 
         BigscreenUI.ContentRail {
             id: recentRail
-            title: i18n("Recently played")
+            title: Jellyfin.signedIn ? i18n("Played on this computer") : i18n("Recently played")
             model: HistoryFilterModel {
                 sourceModel: History
                 filter: HistoryFilterModel.Finished
+                localOnly: Jellyfin.signedIn
             }
             delegate: BigscreenUI.MediaCard {
                 required property historyEntry entry
@@ -158,8 +259,21 @@ BigscreenUI.Page {
         }
 
         BigscreenUI.ContentRail {
+            title: i18n("Recently watched")
+            visible: count > 0
+            model: root.serverRecent
+            delegate: ServerCard {
+                wide: false
+                scale: root.cardScale
+                watched: true
+            }
+        }
+
+        BigscreenUI.ContentRail {
             title: i18n("Folders")
-            model: root.places
+            // Folders on this computer open in the Library, which can be hidden
+            visible: AppSettings.showLibrary
+            model: AppSettings.showLibrary ? root.places : []
             delegate: BigscreenUI.MediaCard {
                 required property var modelData
 
@@ -171,6 +285,24 @@ BigscreenUI.Page {
                 onClicked: root.window.browse(modelData.url)
             }
         }
+    }
+
+    // A card for an item from the media server, which plays it
+    component ServerCard: BigscreenUI.MediaCard {
+        id: card
+
+        required property var modelData
+        property bool wide: true
+        property real scale: 1
+
+        artworkWidth: Math.round(Kirigami.Units.gridUnit * (wide ? 20 : 16) * scale)
+        artworkHeight: artworkWidth * 9 / 16
+        source: Jellyfin.wideImage(modelData, Math.round(artworkHeight * 1.5))
+        placeholderIconName: "video-x-generic"
+        text: root.serverText(modelData)
+        subtitle: root.serverSubtitle(modelData)
+
+        onClicked: root.window.play(Jellyfin.itemUrl(modelData), [])
     }
 
     Component {

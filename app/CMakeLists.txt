@@ -24,12 +24,14 @@ ecm_add_qml_module(plank-stream
 )
 
 set_source_files_properties(
+    qml/AppSettings.qml
     qml/Jellyfin.qml
     qml/MediaFiles.qml
     PROPERTIES QT_QML_SINGLETON_TYPE TRUE
 )
 
 ecm_target_qml_sources(plank-stream SOURCES
+    qml/AppSettings.qml
     qml/DetailsPage.qml
     qml/HomePage.qml
     qml/Jellyfin.qml
