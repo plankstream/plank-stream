@@ -109,7 +109,7 @@ QtObject {
     function signIn(serverText: string, user: string, password: string, callback: var): void {
         const address = normalizeServer(serverText);
         if (address.length === 0) {
-            callback(i18n("Type the server address, such as 192.168.1.10:8096."));
+            callback(i18n("Type the server's IP address or name."));
             return;
         }
         request("POST", "/Users/AuthenticateByName", { Username: user, Pw: password }, (error, result) => {
