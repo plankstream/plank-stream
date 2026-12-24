@@ -88,6 +88,84 @@ BigscreenUI.Page {
         onTriggered: Qt.quit()
     }
 
+    // Seeking with Left and Right, or a remote's rewind and fast forward: a press jumps 10 seconds at once,
+    // and holding moves a preview along the seek bar, faster the longer it's held, to jump there on letting go
+    readonly property int seekStep: 10000
+    property real __scrubTarget: -1
+    property real __holdStart: 0
+    property real __lastSeekKey: 0
+    readonly property bool scrubbing: __scrubTarget >= 0
+
+    // Only while watching or on the seek bar, so the arrows still move between buttons and in menus
+    readonly property bool seekKeysEnabled: {
+        const item = T.ApplicationWindow.window?.activeFocusItem ?? null;
+        if (!visible || failed || !item || optionsDrawer.opened || upNext.activeFocus) {
+            return false;
+        }
+        let inOverlay = false;
+        for (let parent = item; parent; parent = parent.parent) {
+            if (parent === overlay) {
+                inOverlay = true;
+                break;
+            }
+        }
+        return inOverlay && (!overlay.shown || item instanceof T.Slider);
+    }
+
+    function __clampPosition(position: real): real {
+        return Math.max(0, Math.min(player.duration > 0 ? player.duration - 1000 : position, position));
+    }
+
+    function seekKey(direction: int): void {
+        const now = Date.now();
+        // A key repeats about every 30 ms once held, so a longer gap is a new press
+        if (now - __lastSeekKey > 300) {
+            __holdStart = now;
+            __scrubTarget = -1;
+            player.setPosition(__clampPosition(player.position + direction * seekStep));
+        } else {
+            // Seconds of video per second held: 30, then 90 after 2 seconds, then 5 minutes after 5
+            const held = now - __holdStart;
+            const rate = held < 2000 ? 30 : (held < 5000 ? 90 : 300);
+            const start = __scrubTarget >= 0 ? __scrubTarget : player.position;
+            __scrubTarget = __clampPosition(start + direction * rate * (now - __lastSeekKey));
+        }
+        __lastSeekKey = now;
+        seekRelease.restart();
+        overlay.show();
+        // On the seek bar, more presses go on seeking, and down reaches the buttons
+        __seekBar()?.forceActiveFocus();
+    }
+
+    // The overlay's seek bar, found among its children
+    function __seekBar(): Item {
+        const find = item => {
+            if (item instanceof T.Slider) {
+                return item;
+            }
+            for (const child of item.children) {
+                const found = find(child);
+                if (found) {
+                    return found;
+                }
+            }
+            return null;
+        };
+        return find(overlay);
+    }
+
+    // No key arrived for a moment, so it was let go
+    Timer {
+        id: seekRelease
+        interval: 250
+        onTriggered: {
+            if (root.scrubbing) {
+                player.setPosition(root.__scrubTarget);
+                root.__scrubTarget = -1;
+            }
+        }
+    }
+
     // Plays an item of the queue; finished counts the one playing as watched, as when skipping its credits
     function playAt(index: int, finished: bool): void {
         __finished = finished;
@@ -343,7 +421,8 @@ BigscreenUI.Page {
             return parts;
         }
 
-        position: player.position
+        // A held seek key shows where it will jump to
+        position: root.scrubbing ? root.__scrubTarget : player.position
         duration: player.duration
         playing: player.playing
         busy: !root.failed && (player.mediaStatus === MediaPlayer.LoadingMedia || player.mediaStatus === MediaPlayer.BufferingMedia || player.mediaStatus === MediaPlayer.StalledMedia)
@@ -424,6 +503,18 @@ BigscreenUI.Page {
         sequences: ["Media Play", "Toggle Media Play/Pause"]
         enabled: root.visible
         onActivated: player.playing ? player.pause() : player.play()
+    }
+    Shortcut {
+        sequences: ["Right", "Media Fast Forward"]
+        enabled: root.seekKeysEnabled
+        autoRepeat: true
+        onActivated: root.seekKey(1)
+    }
+    Shortcut {
+        sequences: ["Left", "Media Rewind"]
+        enabled: root.seekKeysEnabled
+        autoRepeat: true
+        onActivated: root.seekKey(-1)
     }
     Shortcut {
         sequence: "Media Pause"
