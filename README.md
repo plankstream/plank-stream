@@ -18,6 +18,24 @@ Emby and Plex may follow; the settings and tabs are named "Media Server" for tha
 
 Early (0.1). Files are played as they are (direct play): Qt Multimedia with FFmpeg handles most formats, but transcoding isn't there yet. The sign-in token is stored in the app's settings file in your home folder.
 
+## Installing on openSUSE Tumbleweed
+
+Packages are built on the [openSUSE Build Service](https://build.opensuse.org/project/show/home:nhaas1234:PlankStream) for x86_64 and aarch64. Add the repository and install:
+
+```
+sudo zypper ar -f https://download.opensuse.org/repositories/home:/nhaas1234:/PlankStream/openSUSE_Tumbleweed/home:nhaas1234:PlankStream.repo
+sudo zypper in plank-stream
+```
+
+zypper asks once to trust the repository's signing key. The bigscreen-ui library it needs comes from the same repository.
+
+openSUSE's own FFmpeg can't play H.264 or HEVC video, which most films and shows use. To play them, install the full codecs from Packman, for example with:
+
+```
+sudo zypper in opi
+opi codecs
+```
+
 ## Building
 
 Dependencies:
