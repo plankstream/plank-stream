@@ -109,7 +109,16 @@ FocusScope {
         return parts.join(" · ");
     }
 
+    // Folders open as a page, films and episodes their details; the rest plays
     function open(item: var): void {
+        if (!Jellyfin.isFolder(item) && !Jellyfin.isAudioItem(item)) {
+            window.showServerDetails(item, playableUrls());
+            return;
+        }
+        play(item);
+    }
+
+    function play(item: var): void {
         if (Jellyfin.isFolder(item)) {
             window.browseServer(item.Id, Jellyfin.itemTitle(item), heading);
         } else {
@@ -142,7 +151,8 @@ FocusScope {
 
     ServerItemMenu {
         id: menu
-        onOpenRequested: item => root.open(item)
+        onOpenRequested: item => root.play(item)
+        onDetailsRequested: item => root.window.showServerDetails(item, root.playableUrls())
     }
 
     BigscreenUI.MediaGrid {

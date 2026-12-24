@@ -64,6 +64,14 @@ BigscreenUI.Page {
 
     // Folders, series and albums open as a page; the rest plays, songs one after another
     function open(item: var, list: var): void {
+        if (!Jellyfin.isFolder(item) && !Jellyfin.isAudioItem(item)) {
+            window.showServerDetails(item, []);
+            return;
+        }
+        play(item, list);
+    }
+
+    function play(item: var, list: var): void {
         if (Jellyfin.isFolder(item)) {
             const title = item.Type === "Season" && item.SeriesName
                 ? i18nc("@title series name and season name", "%1 · %2", item.SeriesName, item.Name)
@@ -246,7 +254,8 @@ BigscreenUI.Page {
 
     ServerItemMenu {
         id: menu
-        onOpenRequested: item => root.open(item, [item])
+        onOpenRequested: item => root.play(item, [item])
+        onDetailsRequested: item => root.window.showServerDetails(item, [])
     }
 
     // A card for a result: a poster, a square or a wide picture

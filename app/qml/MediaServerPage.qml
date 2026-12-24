@@ -228,8 +228,16 @@ BigscreenUI.Page {
         });
     }
 
-    // Folders, series and seasons open as a page; the rest plays
+    // Folders, series and seasons open as a page, films and episodes their details; the rest plays
     function open(item: var): void {
+        if (!Jellyfin.isFolder(item) && !Jellyfin.isAudioItem(item)) {
+            window.showServerDetails(item, []);
+            return;
+        }
+        play(item);
+    }
+
+    function play(item: var): void {
         if (Jellyfin.isFolder(item)) {
             const title = item.Type === "Season" && item.SeriesName
                 ? i18nc("@title series name and season name", "%1 · %2", item.SeriesName, item.Name)
@@ -331,7 +339,8 @@ BigscreenUI.Page {
 
     ServerItemMenu {
         id: menu
-        onOpenRequested: item => root.open(item)
+        onOpenRequested: item => root.play(item)
+        onDetailsRequested: item => root.window.showServerDetails(item, [])
     }
 
     // A Latest row. The rows view takes out and puts back every row whenever a row's number of cards

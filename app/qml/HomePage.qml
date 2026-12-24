@@ -167,9 +167,9 @@ BigscreenUI.Page {
                     icon.name: root.serverFeatured || root.featured ? "media-playlist-repeat" : "folder-music"
                     onClicked: {
                         if (root.serverFeatured) {
-                            root.window.playFromStart(Jellyfin.itemUrl(root.serverFeatured));
+                            root.window.playFromStart(Jellyfin.itemUrl(root.serverFeatured), []);
                         } else if (root.featured) {
-                            root.window.playFromStart(root.featured.url);
+                            root.window.playFromStart(root.featured.url, []);
                         } else {
                             root.window.browse(root.places[1].url);
                         }
@@ -320,6 +320,7 @@ BigscreenUI.Page {
     ServerItemMenu {
         id: serverMenu
         onOpenRequested: item => root.window.play(Jellyfin.itemUrl(item), [])
+        onDetailsRequested: item => root.window.showServerDetails(item, [])
     }
 
     Component {
@@ -349,7 +350,7 @@ BigscreenUI.Page {
                 visible: details.resumable
                 text: i18n("Start over")
                 icon.name: "media-playlist-repeat"
-                onClicked: root.window.playFromStart(details.entry.url)
+                onClicked: root.window.playFromStart(details.entry.url, [])
             }
             BigscreenUI.Button {
                 text: i18n("Remove from history")

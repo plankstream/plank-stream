@@ -20,6 +20,8 @@ BigscreenUI.Dialog {
 
     // Play it, or open it for a series or season
     signal openRequested(var item)
+    // Show a film or episode's details
+    signal detailsRequested(var item)
 
     property string __choice: ""
     property string __error: ""
@@ -46,6 +48,8 @@ BigscreenUI.Dialog {
         const chosen = item;
         if (__choice === "open") {
             openRequested(chosen);
+        } else if (__choice === "details") {
+            detailsRequested(chosen);
         }
         // Done once the focus is back on the card, so lists that refresh keep the place
         else if (__choice === "watched") {
@@ -92,6 +96,9 @@ BigscreenUI.Dialog {
                     text: folder ? i18n("Open") : i18n("Play"),
                     icon: folder ? "folder-open" : "media-playback-start"
                 }];
+                if (!folder && !Jellyfin.isAudioItem(root.item)) {
+                    list.push({ key: "details", text: i18n("Details"), icon: "documentinfo" });
+                }
                 if (Jellyfin.canMarkWatched(root.item)) {
                     list.push(root.__played
                         ? { key: "watched", text: i18n("Mark as unwatched"), icon: "edit-undo",

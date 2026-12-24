@@ -31,10 +31,10 @@ BigscreenUI.ApplicationWindow {
     }
 
     // Plays from the beginning, not where it was left
-    function playFromStart(url: url): void {
+    function playFromStart(url: url, queue: var): void {
         pageStack.push(playerPage, {
             source: url,
-            queue: [url],
+            queue: queue && queue.length > 0 ? queue : [url],
             startOver: true
         });
     }
@@ -58,6 +58,14 @@ BigscreenUI.ApplicationWindow {
             parentId: parentId,
             heading: heading,
             subheading: subheading
+        });
+    }
+
+    // Shows a film or episode from the media server, with a Play or Resume button, before it plays
+    function showServerDetails(item: var, queue: var): void {
+        pageStack.push(jellyfinDetailsPage, {
+            item: item,
+            queue: queue ?? []
         });
     }
 
@@ -188,6 +196,11 @@ BigscreenUI.ApplicationWindow {
     Component {
         id: jellyfinBrowsePage
         JellyfinBrowsePage {}
+    }
+
+    Component {
+        id: jellyfinDetailsPage
+        JellyfinDetailsPage {}
     }
 
     Component {

@@ -194,6 +194,16 @@ QtObject {
         return isItemUrl(address) ? (__positions[idOf(address)] ?? -1) : -1;
     }
 
+    // Everything the server has on an item, such as its overview, ratings and streams; callback(error, item)
+    function details(id: string, callback: var): void {
+        request("GET", `/Items/${id}?userId=${settings.userId}`, null, (error, item) => {
+            if (item) {
+                __rememberPositions([item]);
+            }
+            callback(error, item ?? null);
+        });
+    }
+
     // Asks the server where an item was left, as it may have been played on another device since; callback() runs either way
     function refreshPosition(address: url, callback: var): void {
         if (!signedIn || !isItemUrl(address)) {

@@ -13,6 +13,7 @@ BigscreenUI.Page {
 
     property alias overline: hero.overline
     property alias metadata: hero.metadata
+    property alias badges: hero.badges
     property alias description: hero.description
 
     default property alias actions: hero.actions
