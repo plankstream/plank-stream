@@ -166,6 +166,30 @@ BigscreenUI.Page {
         }
     }
 
+    // The time of day, for the clock and when the video ends, while the controls show
+    property date __now: new Date()
+
+    Timer {
+        interval: 1000
+        repeat: true
+        running: root.visible && overlay.shown
+        triggeredOnStart: true
+        onTriggered: root.__now = new Date()
+    }
+
+    function __clockText(time: date): string {
+        return time.toLocaleTimeString(Qt.locale(), Locale.ShortFormat);
+    }
+
+    // When it ends if played on from where it is, at its speed
+    readonly property string endsAt: {
+        if (player.duration <= 0) {
+            return "";
+        }
+        const left = Math.max(0, player.duration - overlay.position) / Math.max(0.1, player.playbackRate);
+        return __clockText(new Date(__now.getTime() + left));
+    }
+
     // Plays an item of the queue; finished counts the one playing as watched, as when skipping its credits
     function playAt(index: int, finished: bool): void {
         __finished = finished;
@@ -407,6 +431,9 @@ BigscreenUI.Page {
             if (root.artist.length > 0) {
                 parts.push(root.artist);
             }
+            if (root.endsAt.length > 0) {
+                parts.push(i18nc("@info time of day the video ends", "Ends at %1", root.endsAt));
+            }
             const resolution = player.metaData.value(MediaMetaData.Resolution);
             if (resolution && resolution.height > 0) {
                 parts.push(i18nc("@info video height, such as 1080p", "%1p", resolution.height));
@@ -471,6 +498,29 @@ BigscreenUI.Page {
         id: optionsDrawer
         player: player
         videoOutput: videoOutput
+    }
+
+    // A clock in the corner while the controls show
+    BigscreenUI.Label {
+        anchors.top: parent.top
+        anchors.right: parent.right
+        anchors.topMargin: root.contentMargins.top
+        anchors.rightMargin: root.contentMargins.right
+        visible: opacity > 0 && !root.failed
+        opacity: overlay.shown ? 1 : 0
+        text: root.__clockText(root.__now)
+        font.pixelSize: Kirigami.Units.gridUnit * 2
+        font.weight: Font.Light
+        font.features: ({ "tnum": 1 })
+
+        Kirigami.Theme.colorSet: Kirigami.Theme.Complementary
+        Kirigami.Theme.inherit: false
+
+        Behavior on opacity {
+            NumberAnimation {
+                duration: Kirigami.Units.veryLongDuration
+            }
+        }
     }
 
     UpNextCard {
