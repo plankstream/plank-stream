@@ -166,6 +166,8 @@ QtObject {
 
     function __rememberPositions(found: var): void {
         for (const item of found) {
+            // Fresh word from the server replaces a watched mark set here
+            delete __played[item.Id];
             if (item.UserData) {
                 __positions[item.Id] = Math.round((item.UserData.PlaybackPositionTicks ?? 0) / 10000);
             }
@@ -247,6 +249,46 @@ QtObject {
         delete __playSessions[id];
         // Keep in step with the server, which counts the last tenth as watched and starts it over next time
         __positions[id] = durationMs > 0 && positionMs < durationMs * 0.9 ? positionMs : 0;
+    }
+
+    // Watched marks set here since the server last listed the item, by item id, so cards can show them at once
+    property var __played: ({})
+    // Goes up when a watched mark is set here, so bindings that show marks update
+    property int playedRevision: 0
+
+    // Emitted when an item was marked watched or not, once the server has taken note
+    signal watchedChanged(string itemId)
+
+    // What can be marked watched: videos, and series and seasons, which mark every episode
+    function canMarkWatched(item: var): bool {
+        return ["Movie", "Episode", "Video", "MusicVideo", "Series", "Season"].includes(item?.Type);
+    }
+
+    function isPlayed(item: var): bool {
+        const mark = __played[item?.Id];
+        return mark !== undefined ? mark : (item?.UserData?.Played ?? false);
+    }
+
+    // Whether a watched mark was set here since the server last listed the item; it starts over either way
+    function markedHere(item: var): bool {
+        return __played[item?.Id] !== undefined;
+    }
+
+    // Marks an item watched or not on the server, for every device; callback(error) runs once it has answered
+    function setPlayed(item: var, played: bool, callback: var): void {
+        const id = item.Id;
+        request(played ? "POST" : "DELETE", `/UserPlayedItems/${id}?userId=${settings.userId}`, null, error => {
+            if (error.length === 0) {
+                __played[id] = played;
+                // Either way it starts from the beginning next time, as on the server
+                __positions[id] = 0;
+                playedRevision++;
+                root.watchedChanged(id);
+            }
+            if (callback) {
+                callback(error);
+            }
+        });
     }
 
     // Lists for the home page, each newest first: what was left part way, the next episodes of series

@@ -1,0 +1,120 @@
+// SPDX-FileCopyrightText: 2026 Plank Stream contributors
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtQuick.Layouts
+
+import org.kde.kirigami as Kirigami
+import org.kde.bigscreen.ui as BigscreenUI
+import org.kde.plank.player
+
+// What can be done with an item from the media server, from its card's Menu key or a long press
+BigscreenUI.Dialog {
+    id: root
+
+    property var item: null
+    // The card it was opened from, which has the focus back afterwards
+    property Item card: null
+
+    // Play it, or open it for a series or season
+    signal openRequested(var item)
+
+    property string __choice: ""
+    property string __error: ""
+
+    readonly property bool __played: item ? (Jellyfin.playedRevision >= 0 && Jellyfin.isPlayed(item)) : false
+
+    function show(forItem: var, fromCard: Item): void {
+        item = forItem;
+        card = fromCard;
+        __error = "";
+        open();
+    }
+
+    title: item ? Jellyfin.fullTitle(item) : ""
+    openFocusItem: actions
+    footer: null
+
+    onAboutToShow: {
+        __choice = "";
+        actions.currentIndex = 0;
+    }
+    onClosed: {
+        card?.forceActiveFocus();
+        const chosen = item;
+        if (__choice === "open") {
+            openRequested(chosen);
+        }
+        // Done once the focus is back on the card, so lists that refresh keep the place
+        else if (__choice === "watched") {
+            Jellyfin.setPlayed(chosen, !__played, error => {
+                if (error.length > 0) {
+                    root.__error = error;
+                    root.item = chosen;
+                    root.__choice = "";
+                    root.open();
+                }
+            });
+        }
+    }
+
+    ColumnLayout {
+        anchors.left: parent.left
+        anchors.right: parent.right
+        spacing: Kirigami.Units.smallSpacing
+
+        BigscreenUI.Label {
+            Layout.fillWidth: true
+            visible: root.__error.length > 0
+            text: i18n("Couldn't change the watched mark: %1", root.__error)
+            color: Kirigami.Theme.negativeTextColor
+            wrapMode: Text.Wrap
+        }
+
+        ListView {
+            id: actions
+
+            Layout.fillWidth: true
+            implicitHeight: contentHeight
+            interactive: false
+            spacing: Kirigami.Units.smallSpacing
+            keyNavigationEnabled: true
+
+            model: {
+                if (!root.item) {
+                    return [];
+                }
+                const folder = Jellyfin.isFolder(root.item);
+                const list = [{
+                    key: "open",
+                    text: folder ? i18n("Open") : i18n("Play"),
+                    icon: folder ? "folder-open" : "media-playback-start"
+                }];
+                if (Jellyfin.canMarkWatched(root.item)) {
+                    list.push(root.__played
+                        ? { key: "watched", text: i18n("Mark as unwatched"), icon: "edit-undo",
+                            description: "" }
+                        : { key: "watched", text: i18n("Mark as watched"), icon: "checkmark",
+                            description: folder ? i18n("Every episode, on every device") : i18n("On every device") });
+                }
+                return list;
+            }
+
+            delegate: BigscreenUI.ButtonDelegate {
+                required property var modelData
+
+                width: ListView.view.width
+                text: modelData.text
+                description: modelData.description ?? ""
+                icon.name: modelData.icon
+
+                onClicked: {
+                    root.__choice = modelData.key;
+                    root.close();
+                }
+            }
+        }
+    }
+}

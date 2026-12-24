@@ -133,7 +133,11 @@ BigscreenUI.Page {
 
     // A card for an item from the server, as a poster, a square or a wide picture
     component ItemCard: BigscreenUI.MediaCard {
+        id: itemCard
+
         required property var modelData
+        // Libraries have no menu
+        property bool hasMenu: true
         property real aspectRatio: 2 / 3
         property real widthUnits: 10
 
@@ -144,9 +148,23 @@ BigscreenUI.Page {
         placeholderIconName: Jellyfin.isAudioItem(modelData) || modelData.Type === "MusicAlbum" ? "media-album-cover" : "video-x-generic"
         text: root.heading(modelData)
         subtitle: root.subtitle(modelData)
-        watched: modelData.UserData?.Played ?? false
+        // A mark set here shows at once, without loading the rows again and losing the place
+        watched: Jellyfin.playedRevision >= 0 && Jellyfin.isPlayed(modelData)
 
         onClicked: root.open(modelData)
+        // Menu, Info, C (keyboards without a Menu key) or a long press for more, such as marking it watched
+        onPressAndHold: if (hasMenu) menu.show(modelData, itemCard)
+        Keys.onPressed: event => {
+            if (hasMenu && (event.key === Qt.Key_Menu || event.key === Qt.Key_Info || event.key === Qt.Key_C)) {
+                menu.show(modelData, itemCard);
+                event.accepted = true;
+            }
+        }
+    }
+
+    ServerItemMenu {
+        id: menu
+        onOpenRequested: item => root.open(item)
     }
 
     Component {
@@ -169,6 +187,7 @@ BigscreenUI.Page {
                     text: modelData.Name
                     subtitle: ""
                     watched: false
+                    hasMenu: false
                     source: Jellyfin.itemImage(modelData, Math.round(artworkHeight * 1.5))
                 }
             }

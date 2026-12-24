@@ -41,12 +41,13 @@ FocusScope {
             if (refreshing && failure.length > 0) {
                 return;
             }
+            const keepFocus = hadFocus || grid.activeFocus;
             error = failure;
             items = result;
             if (refreshing) {
                 grid.currentIndex = Math.min(index, grid.count - 1);
                 grid.positionViewAtIndex(grid.currentIndex, GridView.Contain);
-                if (hadFocus) {
+                if (keepFocus) {
                     grid.currentItem?.forceActiveFocus();
                 }
             } else if (grid.activeFocus || root.activeFocus) {
@@ -133,6 +134,15 @@ FocusScope {
         function onPlaybackChanged(): void {
             root.reload(true);
         }
+        // Series and seasons count what is left, so get them again
+        function onWatchedChanged(): void {
+            root.reload(true);
+        }
+    }
+
+    ServerItemMenu {
+        id: menu
+        onOpenRequested: item => root.open(item)
     }
 
     BigscreenUI.MediaGrid {
@@ -193,16 +203,24 @@ FocusScope {
             subtitle: root.subtitleFor(modelData)
             // The server knows what was watched on every device
             progress: {
-                if (folder) {
+                if (folder || (Jellyfin.playedRevision >= 0 && Jellyfin.markedHere(modelData))) {
                     return -1;
                 }
                 const played = modelData.UserData?.PlayedPercentage ?? 0;
                 return played > 0 ? played / 100 : -1;
             }
             // Series and seasons count as watched when every episode is
-            watched: modelData.UserData?.Played ?? false
+            watched: Jellyfin.playedRevision >= 0 && Jellyfin.isPlayed(modelData)
 
             onClicked: root.open(modelData)
+            // Menu, Info, C (keyboards without a Menu key) or a long press for more, such as marking it watched
+            onPressAndHold: menu.show(modelData, card)
+            Keys.onPressed: event => {
+                if (event.key === Qt.Key_Menu || event.key === Qt.Key_Info || event.key === Qt.Key_C) {
+                    menu.show(modelData, card);
+                    event.accepted = true;
+                }
+            }
         }
     }
 

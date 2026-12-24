@@ -53,6 +53,7 @@ ecm_target_qml_sources(plank-stream PATH components SOURCES
     qml/components/JellyfinGrid.qml
     qml/components/LibraryHeader.qml
     qml/components/LocationsDialog.qml
+    qml/components/ServerItemMenu.qml
     qml/components/PlaybackOptionsDrawer.qml
 )
 

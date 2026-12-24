@@ -88,6 +88,10 @@ BigscreenUI.Page {
         function onPlaybackChanged(): void {
             root.reloadServer();
         }
+        // What is left part way and the next episodes change with it
+        function onWatchedChanged(): void {
+            root.reloadServer();
+        }
     }
 
     readonly property url backdropSource: {
@@ -219,7 +223,7 @@ BigscreenUI.Page {
                 onClicked: root.window.play(entry.url, [])
                 onPressAndHold: root.openDetails(entry, continueRail.title)
                 Keys.onPressed: event => {
-                    if (event.key === Qt.Key_Menu || event.key === Qt.Key_Info) {
+                    if (event.key === Qt.Key_Menu || event.key === Qt.Key_Info || event.key === Qt.Key_C) {
                         root.openDetails(entry, continueRail.title);
                         event.accepted = true;
                     }
@@ -247,10 +251,10 @@ BigscreenUI.Page {
                 watched: true
 
                 onClicked: root.window.play(entry.url, [])
-                // Clicking plays, so Menu, Info or a long press shows more about it
+                // Clicking plays, so Menu, Info, C or a long press shows more about it
                 onPressAndHold: root.openDetails(entry, recentRail.title)
                 Keys.onPressed: event => {
-                    if (event.key === Qt.Key_Menu || event.key === Qt.Key_Info) {
+                    if (event.key === Qt.Key_Menu || event.key === Qt.Key_Info || event.key === Qt.Key_C) {
                         root.openDetails(entry, recentRail.title);
                         event.accepted = true;
                     }
@@ -303,6 +307,19 @@ BigscreenUI.Page {
         subtitle: root.serverSubtitle(modelData)
 
         onClicked: root.window.play(Jellyfin.itemUrl(modelData), [])
+        // Menu, Info, C (keyboards without a Menu key) or a long press for more, such as marking it watched
+        onPressAndHold: serverMenu.show(modelData, card)
+        Keys.onPressed: event => {
+            if (event.key === Qt.Key_Menu || event.key === Qt.Key_Info || event.key === Qt.Key_C) {
+                serverMenu.show(modelData, card);
+                event.accepted = true;
+            }
+        }
+    }
+
+    ServerItemMenu {
+        id: serverMenu
+        onOpenRequested: item => root.window.play(Jellyfin.itemUrl(item), [])
     }
 
     Component {
