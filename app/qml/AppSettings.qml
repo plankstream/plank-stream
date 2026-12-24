@@ -11,4 +11,9 @@ Settings {
 
     // Whether the Library tab for files on this computer is shown, for devices that only play from a media server
     property bool showLibrary: true
+
+    // The tab the app opens on: "last" for the tab used last, or "home", "library" or "mediaServer"
+    property string startTab: "home"
+    // The tab used last, for opening on it; Settings isn't kept, as it's rarely where one wants to start
+    property string lastTab: "home"
 }

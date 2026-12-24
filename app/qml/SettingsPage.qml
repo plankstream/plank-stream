@@ -72,6 +72,30 @@ BigscreenUI.ScrollablePage {
             onToggled: AppSettings.showLibrary = checked
         }
 
+        BigscreenUI.ComboBoxDelegate {
+            id: startTabDelegate
+
+            readonly property var choices: [
+                { text: i18nc("@item:inlistbox the tab the app opens on", "Last tab used"), value: "last" },
+                { text: i18nc("@item:inlistbox the tab the app opens on", "Home"), value: "home" },
+                ...(AppSettings.showLibrary ? [{ text: i18nc("@item:inlistbox the tab the app opens on", "Library"), value: "library" }] : []),
+                { text: i18nc("@item:inlistbox the tab the app opens on", "Media Server"), value: "mediaServer" }
+            ]
+
+            text: i18n("Start on")
+            icon.name: "go-home"
+            model: choices
+            textRole: "text"
+            valueRole: "value"
+            // A hidden Library opens on Home instead
+            currentIndex: {
+                const index = choices.findIndex(choice => choice.value === AppSettings.startTab);
+                return index >= 0 ? index : choices.findIndex(choice => choice.value === "home");
+            }
+
+            onActivated: index => AppSettings.startTab = choices[index].value
+        }
+
         BigscreenUI.AboutDelegate {}
 
         BigscreenUI.Label {

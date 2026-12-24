@@ -42,15 +42,13 @@ BigscreenUI.ApplicationWindow {
     // Shows the library at the folder
     function browse(folder: url): void {
         libraryPage.openFolder(folder);
-        navigationBar.currentIndex = pageActions.indexOf(libraryAction);
-        showPage(libraryPage);
+        showTab("library");
         libraryPage.focusContent();
     }
 
     // Shows the Media Server tab
     function browseMediaServer(): void {
-        navigationBar.currentIndex = pageActions.indexOf(mediaServerAction);
-        showPage(mediaServerPage);
+        showTab("mediaServer");
         mediaServerPage.focusContent();
     }
 
@@ -75,24 +73,41 @@ BigscreenUI.ApplicationWindow {
         pageStack.push(mediaServerSignInPage);
     }
 
+    // Shows a tab by name, selects it in the navigation bar, and remembers it for opening on it next time
+    function showTab(name: string): void {
+        const tabs = {
+            home: [homePage, homeAction],
+            library: [libraryPage, libraryAction],
+            mediaServer: [mediaServerPage, mediaServerAction]
+        };
+        let [page, action] = tabs[name] ?? tabs.home;
+        if (pageActions.indexOf(action) < 0) {
+            [page, action] = tabs.home;
+            name = "home";
+        }
+        navigationBar.currentIndex = pageActions.indexOf(action);
+        showPage(page);
+        AppSettings.lastTab = name;
+    }
+
     readonly property list<T.Action> __actions: [
         Kirigami.Action {
             id: homeAction
             text: i18n("Home")
             icon.name: "go-home"
-            onTriggered: root.showPage(homePage)
+            onTriggered: root.showTab("home")
         },
         Kirigami.Action {
             id: libraryAction
             text: i18n("Library")
             icon.name: "folder-videos"
-            onTriggered: root.showPage(libraryPage)
+            onTriggered: root.showTab("library")
         },
         Kirigami.Action {
             id: mediaServerAction
             text: i18n("Media Server")
             icon.name: "network-server-symbolic"
-            onTriggered: root.showPage(mediaServerPage)
+            onTriggered: root.showTab("mediaServer")
         },
         Kirigami.Action {
             id: settingsAction
@@ -109,7 +124,9 @@ BigscreenUI.ApplicationWindow {
 
     // Keep the tab of the shown page selected when the Library tab comes or goes
     onPageActionsChanged: {
-        const page = [homePage, libraryPage, mediaServerPage, settingsPage].find(item => item.visible) ?? settingsPage;
+        // The page shown is the active one, as pages never shown still count as visible; none is active
+        // yet while starting, which opens on Home
+        const page = [homePage, libraryPage, mediaServerPage, settingsPage].find(item => item.T.StackView.status === T.StackView.Active) ?? homePage;
         const action = page === homePage ? homeAction : page === libraryPage ? libraryAction : page === mediaServerPage ? mediaServerAction : settingsAction;
         const index = pageActions.indexOf(action);
         if (index >= 0) {
@@ -179,6 +196,15 @@ BigscreenUI.ApplicationWindow {
     }
 
     Component.onCompleted: {
+        // Open on the tab chosen in the settings, or the one used last
+        const start = AppSettings.startTab === "last" ? AppSettings.lastTab : AppSettings.startTab;
+        showTab(start);
+        if (start === "mediaServer") {
+            mediaServerPage.focusContent();
+        } else if (start === "library") {
+            libraryPage.focusContent();
+        }
+
         // Play media immediately if given initial URL
         if (initialUrl.toString().length > 0) {
             play(initialUrl, [initialUrl]);
