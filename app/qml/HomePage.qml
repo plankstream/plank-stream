@@ -273,9 +273,11 @@ BigscreenUI.Page {
                 artworkHeight: Math.round(artworkWidth * 3 / 2)
                 source: Jellyfin.posterImage(modelData, Math.round(artworkHeight * 1.5))
                 placeholderIconName: Jellyfin.isAudioItem(modelData) || modelData.Type?.startsWith("Music") ? "audio-x-generic" : "video-x-generic"
-                text: modelData.Type === "Episode" ? (modelData.SeriesName ?? "") : (modelData.Name ?? "")
-                subtitle: modelData.Type === "Episode" ? Jellyfin.itemTitle(modelData)
-                                                       : (modelData.ProductionYear ? String(modelData.ProductionYear) : "")
+                // Episodes and seasons go by their series, with the episode or season under it
+                readonly property bool inSeries: (modelData.Type === "Episode" || modelData.Type === "Season") && !!modelData.SeriesName
+                text: inSeries ? modelData.SeriesName : (modelData.Name ?? "")
+                subtitle: inSeries ? Jellyfin.itemTitle(modelData)
+                                   : (modelData.ProductionYear ? String(modelData.ProductionYear) : "")
                 watched: Jellyfin.playedRevision >= 0 && Jellyfin.canMarkWatched(modelData) && Jellyfin.isPlayed(modelData)
 
                 onClicked: root.openServer(modelData)
