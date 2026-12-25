@@ -206,6 +206,28 @@ QtObject {
         });
     }
 
+    // The cover of a song from the server: its own picture, or its album's; callback(url, artist), with "" when there is none
+    function songCover(address: url, maxHeight: int, callback: var): void {
+        if (!signedIn || !isItemUrl(address)) {
+            callback("", "");
+            return;
+        }
+        details(idOf(address), (error, item) => {
+            if (!item) {
+                callback("", "");
+                return;
+            }
+            const artist = item.Artists?.length > 0 ? item.Artists.join(", ") : (item.AlbumArtist ?? "");
+            if (item.ImageTags?.Primary) {
+                callback(imageUrl(item.Id, "Primary", maxHeight), artist);
+            } else if (item.AlbumId && item.AlbumPrimaryImageTag) {
+                callback(imageUrl(item.AlbumId, "Primary", maxHeight), artist);
+            } else {
+                callback("", artist);
+            }
+        });
+    }
+
     // Asks the server where an item was left, as it may have been played on another device since; callback() runs either way
     function refreshPosition(address: url, callback: var): void {
         if (!signedIn || !isItemUrl(address)) {

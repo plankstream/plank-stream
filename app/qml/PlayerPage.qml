@@ -71,12 +71,29 @@ BigscreenUI.Page {
     readonly property bool failed: player.error !== MediaPlayer.NoError || player.mediaStatus === MediaPlayer.InvalidMedia
     readonly property bool audioOnly: loaded && !player.hasVideo
     readonly property bool playing: player.playing
-    // The album art, for the screen saver
-    readonly property url cover: MediaFiles.thumbnail(source)
+    // The album art: from the file, or for a song from the server, the server's picture
+    readonly property url cover: Jellyfin.isItemUrl(source) ? __serverCover : MediaFiles.thumbnail(source)
+    property url __serverCover
+    property string __serverArtist
+    onSourceChanged: __fetchCover()
+    function __fetchCover(): void {
+        __serverCover = "";
+        __serverArtist = "";
+        if (!Jellyfin.isItemUrl(source) || !Jellyfin.isAudioUrl(source)) {
+            return;
+        }
+        const asked = source;
+        Jellyfin.songCover(asked, 1080, (cover, artist) => {
+            if (root.__sameUrl(asked, root.source)) {
+                root.__serverCover = cover;
+                root.__serverArtist = artist;
+            }
+        });
+    }
 
     // Items from a media server have their title from the server, which is better than one in the file
     readonly property string mediaTitle: Jellyfin.isItemUrl(source) ? MediaFiles.title(source) : (player.metaData.stringValue(MediaMetaData.Title) || MediaFiles.title(source))
-    readonly property string artist: player.metaData.stringValue(MediaMetaData.ContributingArtist) || player.metaData.stringValue(MediaMetaData.AlbumArtist)
+    readonly property string artist: player.metaData.stringValue(MediaMetaData.ContributingArtist) || player.metaData.stringValue(MediaMetaData.AlbumArtist) || __serverArtist
 
     // Whether playback picked up from where it was left
     property bool __resumed: false
@@ -239,7 +256,10 @@ BigscreenUI.Page {
         T.StackView.view.pop();
     }
 
-    Component.onCompleted: player.play()
+    Component.onCompleted: {
+        __fetchCover();
+        player.play();
+    }
 
     Connections {
         target: root.T.ApplicationWindow.window
@@ -397,12 +417,12 @@ BigscreenUI.Page {
         sourceComponent: Item {
             AudioBackground {
                 anchors.fill: parent
-                source: MediaFiles.thumbnail(root.source)
+                source: root.cover
             }
 
             AudioCover {
                 anchors.fill: parent
-                source: MediaFiles.thumbnail(root.source)
+                source: root.cover
                 playing: player.playing
                 title: root.artist.length > 0 ? i18nc("@info song title and artist", "%1 — %2", root.mediaTitle, root.artist) : root.mediaTitle
                 titleVisible: !overlay.shown
