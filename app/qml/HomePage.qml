@@ -157,6 +157,10 @@ BigscreenUI.Page {
 
     // Folders, series and albums open as a page, films and episodes their details; the rest plays
     function openServer(item: var): void {
+        if (item.Type === "MusicAlbum") {
+            window.playAlbum(item);
+            return;
+        }
         if (Jellyfin.isFolder(item)) {
             const title = item.Type === "Season" && item.SeriesName
                 ? i18nc("@title series name and season name", "%1 · %2", item.SeriesName, item.Name)

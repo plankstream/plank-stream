@@ -206,6 +206,15 @@ QtObject {
         });
     }
 
+    // The songs of an album in their order, as addresses for the player; callback(error, addresses)
+    function albumSongs(albumId: string, callback: var): void {
+        request("GET", `/Items?userId=${settings.userId}&parentId=${albumId}&recursive=true&includeItemTypes=Audio&sortBy=ParentIndexNumber,IndexNumber,SortName&sortOrder=Ascending`, null,
+                (error, result) => {
+            const songs = Array.isArray(result?.Items) ? result.Items : [];
+            callback(error, songs.map(song => itemUrl(song)));
+        });
+    }
+
     // The cover of a song from the server: its own picture, or its album's; callback(url, artist), with "" when there is none
     function songCover(address: url, maxHeight: int, callback: var): void {
         if (!signedIn || !isItemUrl(address)) {

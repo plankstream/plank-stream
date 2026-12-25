@@ -136,8 +136,58 @@ BigscreenUI.Page {
         return Math.max(0, Math.min(player.duration > 0 ? player.duration - 1000 : position, position));
     }
 
+    // With music, one press of Right or Left skips to the next or previous song, and holding still scrubs:
+    // the skip waits for the key to be let go, as only then is it known it wasn't held
+    property int __pendingSkip: 0
+    property bool __hideControlsOnPlay: false
+    property bool __seekKeyDown: false
+    readonly property bool __skipsSongs: audioOnly && queue.length > 1
+
+    function skipBack(): void {
+        if (player.position > 5000 || !hasPrevious) {
+            player.setPosition(0);
+        } else {
+            playAt(queueIndex - 1, false);
+        }
+    }
+
+    function seekKeyReleased(): void {
+        const direction = __pendingSkip;
+        __pendingSkip = 0;
+        __seekKeyDown = false;
+        if (direction > 0 && hasNext) {
+            __hideControlsOnPlay = true;
+            playNext(false);
+        } else if (direction < 0) {
+            __hideControlsOnPlay = player.position <= 5000 && hasPrevious;
+            skipBack();
+        } else if (direction > 0) {
+            player.setPosition(__clampPosition(player.position + seekStep));
+        }
+    }
+
+    Keys.onReleased: event => {
+        if ((event.key === Qt.Key_Right || event.key === Qt.Key_Left) && !event.isAutoRepeat && __seekKeyDown) {
+            seekKeyReleased();
+        }
+    }
+
     function seekKey(direction: int): void {
         const now = Date.now();
+        if (__skipsSongs && !scrubbing && (!__seekKeyDown || now - __lastSeekKey > 1000)) {
+            // A first press with music: skip on letting go, unless it's held
+            __seekKeyDown = true;
+            __pendingSkip = direction;
+            __holdStart = now;
+            __lastSeekKey = now;
+            return;
+        }
+        if (__skipsSongs && __pendingSkip !== 0) {
+            // Still held, so scrub instead of skipping
+            __pendingSkip = 0;
+            __holdStart = now;
+            __lastSeekKey = now;
+        }
         // A key repeats about every 30 ms once held, so a longer gap is a new press
         if (now - __lastSeekKey > 300) {
             __holdStart = now;
@@ -182,6 +232,10 @@ BigscreenUI.Page {
             if (root.scrubbing) {
                 player.setPosition(root.__scrubTarget);
                 root.__scrubTarget = -1;
+            }
+            // A held key with music was let go after scrubbing
+            if (root.__seekKeyDown && root.__pendingSkip === 0) {
+                root.__seekKeyDown = false;
             }
         }
     }
@@ -317,6 +371,12 @@ BigscreenUI.Page {
         onPlayingChanged: {
             if (root.__resumed) {
                 root.saveProgress();
+            }
+            // The controls show while the next song loads; after a skip by key, put them away again
+            // so the next press skips too
+            if (root.playing && root.__hideControlsOnPlay) {
+                root.__hideControlsOnPlay = false;
+                Qt.callLater(() => overlay.hide());
             }
         }
 
@@ -506,13 +566,7 @@ BigscreenUI.Page {
 
         onPlayPauseRequested: player.playing ? player.pause() : player.play()
         onSeekRequested: position => player.setPosition(position)
-        onPreviousRequested: {
-            if (player.position > 5000) {
-                player.setPosition(0);
-            } else {
-                root.playAt(root.queueIndex - 1, false);
-            }
-        }
+        onPreviousRequested: root.skipBack()
         onNextRequested: root.playNext(false)
 
         actions: [
@@ -634,6 +688,6 @@ BigscreenUI.Page {
     Shortcut {
         sequence: "Media Previous"
         enabled: root.visible && root.hasPrevious
-        onActivated: root.playAt(root.queueIndex - 1, false)
+        onActivated: root.skipBack()
     }
 }

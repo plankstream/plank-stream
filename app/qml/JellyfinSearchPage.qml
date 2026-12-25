@@ -72,6 +72,10 @@ BigscreenUI.Page {
     }
 
     function play(item: var, list: var): void {
+        if (item.Type === "MusicAlbum") {
+            window.playAlbum(item);
+            return;
+        }
         if (Jellyfin.isFolder(item)) {
             const title = item.Type === "Season" && item.SeriesName
                 ? i18nc("@title series name and season name", "%1 · %2", item.SeriesName, item.Name)

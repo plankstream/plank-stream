@@ -39,6 +39,17 @@ BigscreenUI.ApplicationWindow {
         });
     }
 
+    // Plays every song of an album from the media server, from the first
+    function playAlbum(item: var): void {
+        Jellyfin.albumSongs(item.Id, (error, songs) => {
+            if (songs.length > 0) {
+                playFromStart(songs[0], songs);
+            } else {
+                browseServer(item.Id, Jellyfin.itemTitle(item), Jellyfin.serverName || i18n("Media Server"));
+            }
+        });
+    }
+
     // Shows the library at the folder
     function browse(folder: url): void {
         libraryPage.openFolder(folder);

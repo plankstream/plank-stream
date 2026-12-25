@@ -119,6 +119,10 @@ FocusScope {
     }
 
     function play(item: var): void {
+        if (item.Type === "MusicAlbum") {
+            window.playAlbum(item);
+            return;
+        }
         if (Jellyfin.isFolder(item)) {
             window.browseServer(item.Id, Jellyfin.itemTitle(item), heading);
         } else {

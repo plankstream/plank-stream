@@ -5,6 +5,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Templates as T
 
 import org.kde.kirigami as Kirigami
 import org.kde.bigscreen.ui as BigscreenUI
@@ -50,6 +51,8 @@ BigscreenUI.Dialog {
             openRequested(chosen);
         } else if (__choice === "details") {
             detailsRequested(chosen);
+        } else if (__choice === "songs") {
+            T.ApplicationWindow.window?.browseServer(chosen.Id, Jellyfin.itemTitle(chosen), Jellyfin.serverName || i18n("Media Server"));
         }
         // Done once the focus is back on the card, so lists that refresh keep the place
         else if (__choice === "favorite") {
@@ -99,12 +102,16 @@ BigscreenUI.Dialog {
                 if (!root.item) {
                     return [];
                 }
-                const folder = Jellyfin.isFolder(root.item);
+                const album = root.item.Type === "MusicAlbum";
+                const folder = Jellyfin.isFolder(root.item) && !album;
                 const list = [{
                     key: "open",
-                    text: folder ? i18n("Open") : i18n("Play"),
+                    text: album ? i18n("Play album") : (folder ? i18n("Open") : i18n("Play")),
                     icon: folder ? "folder-open" : "media-playback-start"
                 }];
+                if (album) {
+                    list.push({ key: "songs", text: i18n("Show songs"), icon: "view-media-playlist" });
+                }
                 if (!folder && !Jellyfin.isAudioItem(root.item)) {
                     list.push({ key: "details", text: i18n("Details"), icon: "documentinfo" });
                 }
