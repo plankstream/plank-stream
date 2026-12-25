@@ -107,6 +107,17 @@ BigscreenUI.ScrollablePage {
             onActivated: index => AppSettings.startTab = choices[index].value
         }
 
+        BigscreenUI.SwitchDelegate {
+            id: confirmQuitDelegate
+
+            text: i18n("Ask before closing")
+            description: i18n("Pressing Back on the tabs asks before closing Plank Stream. Off closes it right away.")
+            icon.name: "application-exit"
+            checked: AppSettings.confirmQuit
+
+            onToggled: AppSettings.confirmQuit = checked
+        }
+
         BigscreenUI.AboutDelegate {}
 
         BigscreenUI.Label {

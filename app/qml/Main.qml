@@ -208,6 +208,17 @@ BigscreenUI.ApplicationWindow {
         JellyfinSearchPage {}
     }
 
+    // Back on the tab bar: ask first, or close at once when the setting turns the question off
+    quitDialog: AppSettings.confirmQuit ? askQuitDialog : quitAtOnce
+
+    BigscreenUI.QuitDialog {
+        id: askQuitDialog
+    }
+    T.Popup {
+        id: quitAtOnce
+        onAboutToShow: Qt.quit()
+    }
+
     Component.onCompleted: {
         // Open on the tab chosen in the settings, or the one used last
         const start = AppSettings.startTab === "last" ? AppSettings.lastTab : AppSettings.startTab;

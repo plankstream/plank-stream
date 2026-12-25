@@ -15,6 +15,9 @@ Settings {
     // Whether Home has a row of the media server's favorites, as a short list to choose from, such as for children
     property bool showFavorites: true
 
+    // Whether Back on the tab bar asks before closing the app; off closes it at once
+    property bool confirmQuit: true
+
     // The tab the app opens on: "last" for the tab used last, or "home", "library" or "mediaServer"
     property string startTab: "home"
     // The tab used last, for opening on it; Settings isn't kept, as it's rarely where one wants to start
