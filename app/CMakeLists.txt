@@ -8,6 +8,8 @@ qt_add_executable(plank-stream
     playbackhistory.h
     playbacksettings.cpp
     playbacksettings.h
+    powerinhibitor.cpp
+    powerinhibitor.h
     thumbnailprovider.cpp
     thumbnailprovider.h
 )
@@ -74,6 +76,7 @@ target_compile_definitions(plank-stream PRIVATE PROJECT_VERSION="${PROJECT_VERSI
 
 target_link_libraries(plank-stream PRIVATE
     Qt::Core
+    Qt::DBus
     Qt::Gui
     Qt::Qml
     Qt::Quick

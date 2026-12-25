@@ -269,6 +269,13 @@ BigscreenUI.Page {
 
     background: Rectangle { color: "black" }
 
+    // While something plays: a video keeps the screen on, music only keeps the computer awake
+    PowerInhibitor {
+        keepScreenOn: player.playing && !root.audioOnly
+        keepAwake: player.playing && root.audioOnly
+        reason: root.audioOnly ? i18n("Playing music") : i18n("Playing a video")
+    }
+
     MediaPlayer {
         id: player
 
