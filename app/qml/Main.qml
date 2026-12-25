@@ -259,6 +259,13 @@ BigscreenUI.ApplicationWindow {
         artist: player ? player.artist : ""
     }
 
+    // While the album art shows for music that plays, the screen stays on; it drifts, so nothing burns in.
+    // Paused music, or the animated scenes, let the screen turn off as usual.
+    PowerInhibitor {
+        keepScreenOn: screenSaver.shown && screenSaver.mode === "music" && screenSaver.player?.playing === true
+        reason: i18n("Showing the album art")
+    }
+
     // Back on the tab bar: ask first, or close at once when the setting turns the question off
     quitDialog: AppSettings.confirmQuit ? askQuitDialog : quitAtOnce
 
