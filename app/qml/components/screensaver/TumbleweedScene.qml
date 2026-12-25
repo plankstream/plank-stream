@@ -66,8 +66,7 @@ Item {
             width: Math.round(root.height * 0.24)
             height: width
             source: "distributor-logo-Tumbleweed"
-            fallback: "distributor-logo"
-
+            fallback: "qrc:/screensaver-art/tumbleweed.svg"
         }
         Text {
             id: title

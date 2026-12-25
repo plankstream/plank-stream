@@ -121,6 +121,45 @@ BigscreenUI.ScrollablePage {
             onActivated: index => AppSettings.screenSaverMinutes = minutes[index]
         }
 
+        BigscreenUI.ComboBoxDelegate {
+            id: screenSaverShowsDelegate
+
+            readonly property var choices: [
+                { value: "scenes", text: i18nc("@item:inlistbox screen saver shows", "Animated scenes") },
+                { value: "pictures", text: i18nc("@item:inlistbox screen saver shows", "Your pictures") },
+                { value: "both", text: i18nc("@item:inlistbox screen saver shows", "Both, taking turns") }
+            ]
+            readonly property string folder: decodeURIComponent(PictureFolder.picturesFolder.toString().replace(/^file:\/\//, ""))
+
+            visible: AppSettings.screenSaverMinutes > 0
+            text: i18n("Screen saver shows")
+            icon.name: "folder-pictures"
+            model: choices
+            textRole: "text"
+            valueRole: "value"
+            currentIndex: Math.max(0, choices.findIndex(choice => choice.value === AppSettings.screenSaverShows))
+            descriptionItem.text: {
+                if (AppSettings.screenSaverShows === "scenes") {
+                    return i18n("To see your own pictures, put them in %1 and choose Your pictures.", folder);
+                }
+                const screenSaver = root.window?.screenSaver;
+                if (!screenSaver) {
+                    return "";
+                }
+                if (screenSaver.findingPictures && screenSaver.foundPictures.length === 0) {
+                    return i18n("Looking for pictures in %1…", folder);
+                }
+                if (screenSaver.foundPictures.length === 0) {
+                    return i18n("No pictures in %1 yet, so the animated scenes show. Put pictures there, in folders too if you like.", folder);
+                }
+                return i18np("%2 picture in %3 and its folders. Add or remove pictures there at any time.",
+                             "%2 pictures in %3 and its folders. Add or remove pictures there at any time.",
+                             screenSaver.foundPictures.length, screenSaver.foundPictures.length, folder);
+            }
+
+            onActivated: index => AppSettings.screenSaverShows = choices[index].value
+        }
+
         BigscreenUI.ButtonDelegate {
             id: previewScreenSaverDelegate
 

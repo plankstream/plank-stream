@@ -19,6 +19,10 @@ Settings {
     // album art shows after 30 seconds instead
     property int screenSaverMinutes: 5
 
+    // What the screen saver shows when no music plays: "scenes" for the animated scenes, "pictures" for
+    // the pictures in the Pictures folder, or "both" taking turns. Without pictures it shows the scenes
+    property string screenSaverShows: "scenes"
+
     // Whether Back on the tab bar asks before closing the app; off closes it at once
     property bool confirmQuit: true
 

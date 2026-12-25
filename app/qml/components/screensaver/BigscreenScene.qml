@@ -65,7 +65,7 @@ Item {
             width: Math.round(root.height * 0.2)
             height: width
             source: "start-here-kde-plasma-symbolic"
-            fallback: "start-here-kde-plasma"
+            fallback: "qrc:/screensaver-art/bigscreen.svg"
             isMask: true
             color: "white"
         }

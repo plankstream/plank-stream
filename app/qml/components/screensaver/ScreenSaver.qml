@@ -6,7 +6,7 @@ import QtQuick
 import org.kde.plank.player
 
 // Covers the app after a while with nothing pressed: the album art while music plays, otherwise
-// animated scenes taking turns. Any key, click or touch puts it away without acting on the page.
+// animated scenes or the user's own pictures taking turns. Any key, click or touch puts it away without acting on the page.
 Item {
     id: root
 
@@ -19,16 +19,63 @@ Item {
     // Which scene shows, for a preview of one
     property alias scene: scenes.current
 
+    // The pictures found in the Pictures folder last time it was looked through
+    property var foundPictures: []
+    // Whether the folder is being looked through
+    property bool findingPictures: false
+    // The pictures in a new random order for each showing
+    property var pictureOrder: []
+
     function show(newMode: string): void {
         mode = newMode;
         if (mode === "scenes") {
-            scenes.current = Math.floor(Math.random() * scenes.count);
+            const shows = AppSettings.screenSaverShows;
+            const pictures = shows !== "scenes" && foundPictures.length > 0;
+            const list = [];
+            if (shows !== "pictures" || !pictures) {
+                list.push(plankStreamScene, tumbleweedScene, bigscreenScene);
+            }
+            if (pictures) {
+                pictureOrder = shuffled(foundPictures);
+                list.push(picturesScene);
+            }
+            scenes.list = list;
+            scenes.current = Math.floor(Math.random() * list.length);
         }
         ActivityMonitor.asleep = true;
+        // Looks again for next time, for pictures added or taken away since
+        findPictures();
     }
 
     function hide(): void {
         ActivityMonitor.asleep = false;
+    }
+
+    function findPictures(): void {
+        if (AppSettings.screenSaverShows === "scenes" || findingPictures) {
+            return;
+        }
+        findingPictures = true;
+        PictureFolder.list(PictureFolder.picturesFolder, found => {
+            foundPictures = found;
+            findingPictures = false;
+        });
+    }
+
+    function shuffled(list: var): var {
+        const copy = list.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+    }
+
+    Component.onCompleted: findPictures()
+
+    Connections {
+        target: AppSettings
+        function onScreenSaverShowsChanged() { root.findPictures(); }
     }
 
     visible: opacity > 0
@@ -56,20 +103,23 @@ Item {
         id: scenes
 
         property int current: 0
-        readonly property int count: 3
+        // The scenes taking turns, chosen each time the screen saver shows
+        property var list: [plankStreamScene, tumbleweedScene, bigscreenScene]
+        readonly property int count: list.length
 
         anchors.fill: parent
         visible: root.mode === "scenes"
 
         Timer {
-            interval: 40000
+            // Pictures stay longer, for a few of them each turn
+            interval: scenes.list[scenes.current] === picturesScene ? 90000 : 40000
             repeat: true
             running: root.visible && root.mode === "scenes"
             onTriggered: scenes.current = (scenes.current + 1) % scenes.count
         }
 
         Repeater {
-            model: [plankStreamScene, tumbleweedScene, bigscreenScene]
+            model: scenes.list
 
             Loader {
                 required property var modelData
@@ -100,4 +150,10 @@ Item {
     Component { id: plankStreamScene; PlankStreamScene {} }
     Component { id: tumbleweedScene; TumbleweedScene {} }
     Component { id: bigscreenScene; BigscreenScene {} }
+    Component {
+        id: picturesScene
+        PicturesScene {
+            pictures: root.pictureOrder
+        }
+    }
 }

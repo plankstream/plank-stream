@@ -4,6 +4,8 @@ qt_add_executable(plank-stream
     main.cpp
     mediafoldermodel.cpp
     mediafoldermodel.h
+    picturefolder.cpp
+    picturefolder.h
     playbackhistory.cpp
     playbackhistory.h
     playbacksettings.cpp
@@ -72,6 +74,7 @@ ecm_target_qml_sources(plank-stream PATH components/screensaver SOURCES
     qml/components/screensaver/BigscreenScene.qml
     qml/components/screensaver/Drifter.qml
     qml/components/screensaver/MusicScene.qml
+    qml/components/screensaver/PicturesScene.qml
     qml/components/screensaver/PlankStreamScene.qml
     qml/components/screensaver/ScreenSaver.qml
     qml/components/screensaver/TumbleweedScene.qml
@@ -81,6 +84,14 @@ qt_add_resources(plank-stream "icon"
     PREFIX "/"
     BASE ".."
     FILES ../io.github.plankstream.PlankStream.svg
+)
+
+# Pictures for the screen saver scenes, for computers whose icon theme lacks the system's own logo
+qt_add_resources(plank-stream "screensaver-art"
+    PREFIX "/"
+    FILES
+        screensaver-art/tumbleweed.svg
+        screensaver-art/bigscreen.svg
 )
 
 target_compile_definitions(plank-stream PRIVATE PROJECT_VERSION="${PROJECT_VERSION}")

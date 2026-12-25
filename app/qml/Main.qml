@@ -13,6 +13,9 @@ import org.kde.bigscreen.ui as BigscreenUI
 BigscreenUI.ApplicationWindow {
     id: root
 
+    // The screen saver, for Settings to tell what it found
+    readonly property alias screenSaver: screenSaver
+
     required property url initialUrl
 
     width: 1280
@@ -219,7 +222,7 @@ BigscreenUI.ApplicationWindow {
         JellyfinSearchPage {}
     }
 
-    // The screen saver: the album art while music plays, otherwise animated scenes; never over a video
+    // The screen saver: the album art while music plays, otherwise animated scenes or pictures; never over a video
     function startScreenSaver(): void {
         const page = pageStack.currentItem;
         const player = page && page.audioOnly !== undefined ? page : null;
