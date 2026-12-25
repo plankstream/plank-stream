@@ -208,6 +208,46 @@ BigscreenUI.ApplicationWindow {
         JellyfinSearchPage {}
     }
 
+    // The screen saver: the album art while music plays, otherwise animated scenes; never over a video
+    function startScreenSaver(): void {
+        const page = pageStack.currentItem;
+        const player = page && page.audioOnly !== undefined ? page : null;
+        if (player?.playing && !player.audioOnly) {
+            idleTimer.restart();
+            return;
+        }
+        screenSaver.show(player?.playing && player.audioOnly ? "music" : "scenes");
+    }
+
+    Timer {
+        id: idleTimer
+
+        readonly property var player: root.pageStack.currentItem && root.pageStack.currentItem.audioOnly !== undefined ? root.pageStack.currentItem : null
+
+        interval: player?.playing && player.audioOnly ? 30000 : Math.max(1, AppSettings.screenSaverMinutes) * 60000
+        running: AppSettings.screenSaverMinutes > 0 && !screenSaver.shown
+        onTriggered: root.startScreenSaver()
+    }
+    Connections {
+        target: ActivityMonitor
+        function onActivity(): void {
+            idleTimer.restart();
+        }
+    }
+
+    ScreenSaver {
+        id: screenSaver
+
+        readonly property var player: idleTimer.player
+
+        parent: root.contentItem
+        anchors.fill: parent
+        z: 1000
+        cover: player ? player.cover : ""
+        title: player ? player.mediaTitle : ""
+        artist: player ? player.artist : ""
+    }
+
     // Back on the tab bar: ask first, or close at once when the setting turns the question off
     quitDialog: AppSettings.confirmQuit ? askQuitDialog : quitAtOnce
 

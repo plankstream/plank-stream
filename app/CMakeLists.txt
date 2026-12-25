@@ -8,6 +8,8 @@ qt_add_executable(plank-stream
     playbackhistory.h
     playbacksettings.cpp
     playbacksettings.h
+    activitymonitor.cpp
+    activitymonitor.h
     powerinhibitor.cpp
     powerinhibitor.h
     thumbnailprovider.cpp
@@ -64,6 +66,15 @@ ecm_target_qml_sources(plank-stream PATH components SOURCES
     qml/components/ServerRowModel.qml
     qml/components/UpNextCard.qml
     qml/components/PlaybackOptionsDrawer.qml
+)
+
+ecm_target_qml_sources(plank-stream PATH components/screensaver SOURCES
+    qml/components/screensaver/BigscreenScene.qml
+    qml/components/screensaver/Drifter.qml
+    qml/components/screensaver/MusicScene.qml
+    qml/components/screensaver/PlankStreamScene.qml
+    qml/components/screensaver/ScreenSaver.qml
+    qml/components/screensaver/TumbleweedScene.qml
 )
 
 qt_add_resources(plank-stream "icon"

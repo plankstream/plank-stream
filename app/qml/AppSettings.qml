@@ -15,6 +15,10 @@ Settings {
     // Whether Home has a row of the media server's favorites, as a short list to choose from, such as for children
     property bool showFavorites: true
 
+    // Minutes with nothing pressed before the screen saver shows; 0 for never. While music plays, the
+    // album art shows after 30 seconds instead
+    property int screenSaverMinutes: 5
+
     // Whether Back on the tab bar asks before closing the app; off closes it at once
     property bool confirmQuit: true
 

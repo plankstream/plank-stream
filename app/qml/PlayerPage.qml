@@ -70,6 +70,9 @@ BigscreenUI.Page {
     readonly property bool loaded: player.mediaStatus !== MediaPlayer.NoMedia && player.mediaStatus !== MediaPlayer.LoadingMedia
     readonly property bool failed: player.error !== MediaPlayer.NoError || player.mediaStatus === MediaPlayer.InvalidMedia
     readonly property bool audioOnly: loaded && !player.hasVideo
+    readonly property bool playing: player.playing
+    // The album art, for the screen saver
+    readonly property url cover: MediaFiles.thumbnail(source)
 
     // Items from a media server have their title from the server, which is better than one in the file
     readonly property string mediaTitle: Jellyfin.isItemUrl(source) ? MediaFiles.title(source) : (player.metaData.stringValue(MediaMetaData.Title) || MediaFiles.title(source))

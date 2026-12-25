@@ -107,6 +107,31 @@ BigscreenUI.ScrollablePage {
             onActivated: index => AppSettings.startTab = choices[index].value
         }
 
+        BigscreenUI.ComboBoxDelegate {
+            id: screenSaverDelegate
+
+            readonly property var minutes: [0, 1, 5, 10]
+
+            text: i18n("Screen saver")
+            icon.name: "preferences-desktop-screensaver"
+            model: minutes.map(m => m === 0 ? i18nc("@item:inlistbox screen saver", "Off")
+                                            : i18ncp("@item:inlistbox screen saver starts after", "After %1 minute", "After %1 minutes", m))
+            currentIndex: Math.max(0, minutes.indexOf(AppSettings.screenSaverMinutes))
+
+            onActivated: index => AppSettings.screenSaverMinutes = minutes[index]
+        }
+
+        BigscreenUI.ButtonDelegate {
+            id: previewScreenSaverDelegate
+
+            visible: AppSettings.screenSaverMinutes > 0
+            text: i18n("Preview the screen saver")
+            description: i18n("While music plays, the album art shows after 30 seconds instead. Any button puts it away.")
+            icon.name: "media-playback-start"
+
+            onClicked: root.window.startScreenSaver()
+        }
+
         BigscreenUI.SwitchDelegate {
             id: confirmQuitDelegate
 
