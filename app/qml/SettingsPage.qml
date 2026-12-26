@@ -182,6 +182,17 @@ BigscreenUI.ScrollablePage {
             onToggled: AppSettings.confirmQuit = checked
         }
 
+        BigscreenUI.SwitchDelegate {
+            id: keepMusicPlayingDelegate
+
+            text: i18n("Keep music playing when I leave")
+            description: i18n("Music goes on while you use Home or another app. Videos always pause.")
+            icon.name: "media-playback-start"
+            checked: AppSettings.keepMusicPlaying
+
+            onToggled: AppSettings.keepMusicPlaying = checked
+        }
+
         BigscreenUI.AboutDelegate {}
 
         BigscreenUI.Label {

@@ -2,6 +2,8 @@ qt_add_executable(plank-stream
     folders.cpp
     folders.h
     main.cpp
+    mediacontrols.cpp
+    mediacontrols.h
     mediafoldermodel.cpp
     mediafoldermodel.h
     picturefolder.cpp

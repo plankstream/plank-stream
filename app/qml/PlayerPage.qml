@@ -353,6 +353,59 @@ BigscreenUI.Page {
         reason: root.audioOnly ? i18n("Playing music") : i18n("Playing a video")
     }
 
+    // Pause on leaving for Home or another app, so two things don't play at once. Music can keep playing
+    // when Settings says so. Waits a moment, as the window can lose focus for an instant, such as for a
+    // notice; and only pauses what played, so coming back doesn't start anything by itself
+    readonly property bool __windowActive: T.ApplicationWindow.window?.active ?? true
+    Timer {
+        id: leaveTimer
+        interval: 1500
+        running: !root.__windowActive && root.playing && !root.__closing
+                 && !(root.audioOnly && AppSettings.keepMusicPlaying)
+        onTriggered: player.pause()
+    }
+
+    // The desktop's media controls: media keys, KDE Connect, and apps that pause others
+    MediaControls {
+        id: mediaControls
+
+        // Seeking moves the position more than playing does, so a jump is told to the desktop
+        property real __lastPosition: 0
+
+        status: root.playing ? "Playing" : (root.loaded && !root.failed ? "Paused" : "Stopped")
+        title: root.mediaTitle
+        artist: root.artist
+        artUrl: root.cover
+        source: root.source
+        length: Math.max(0, player.duration)
+        position: player.position
+        canGoNext: root.hasNext
+        canGoPrevious: true
+        canSeek: player.seekable
+
+        onPlayRequested: player.play()
+        onPauseRequested: player.pause()
+        onPlayPauseRequested: root.playing ? player.pause() : player.play()
+        onStopRequested: player.pause()
+        onNextRequested: root.playNext(false)
+        onPreviousRequested: root.skipBack()
+        onSeekRequested: offset => player.setPosition(root.__clampPosition(player.position + offset))
+        onPositionRequested: position => player.setPosition(root.__clampPosition(position))
+        onRaiseRequested: root.T.ApplicationWindow.window?.requestActivate()
+        onQuitRequested: root.T.ApplicationWindow.window?.close()
+    }
+    Connections {
+        target: player
+        function onPositionChanged(): void {
+            const position = player.position;
+            const step = position - mediaControls.__lastPosition;
+            mediaControls.__lastPosition = position;
+            if (step < 0 || step > 2000) {
+                mediaControls.seeked(position);
+            }
+        }
+    }
+
     MediaPlayer {
         id: player
 

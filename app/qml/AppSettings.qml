@@ -23,6 +23,9 @@ Settings {
     // the pictures in the Pictures folder, or "both" taking turns. Without pictures it shows the scenes
     property string screenSaverShows: "scenes"
 
+    // Whether music keeps playing on going to Home or another app; videos always pause
+    property bool keepMusicPlaying: false
+
     // Whether Back on the tab bar asks before closing the app; off closes it at once
     property bool confirmQuit: true
 
