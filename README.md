@@ -12,6 +12,7 @@ Plank Stream is an independent fork of KDE's [Plank Player](https://invent.kde.o
 - **Progress sync:** where you stopped, and what you watched, is sent to Jellyfin, and playback resumes from where you left off on any device.
 - **Show Library** switch: hide the Library tab for local files on a device that only plays from a server.
 - **Pauses when you leave:** going to Home or another app pauses what plays, so two things don't play at once. **Keep music playing when I leave** in Settings lets music go on.
+- **Codec check:** some distributions' FFmpeg leaves out H.264, HEVC and Dolby Digital Plus, so many videos won't play. Home then says which are missing and how to add them (on openSUSE, `sudo opi codecs`, which adds them from Packman; the package recommends `opi`).
 - **Media controls:** media keys, KDE Connect and other apps can see what plays and pause or skip it (MPRIS).
 
 Emby and Plex may follow; the settings and tabs are named "Media Server" for that reason.

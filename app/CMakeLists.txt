@@ -14,6 +14,8 @@ qt_add_executable(plank-stream
     playbacksettings.h
     activitymonitor.cpp
     activitymonitor.h
+    codecs.cpp
+    codecs.h
     powerinhibitor.cpp
     powerinhibitor.h
     thumbnailprovider.cpp

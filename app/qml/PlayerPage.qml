@@ -565,7 +565,17 @@ BigscreenUI.Page {
 
         iconName: "dialog-error-symbolic"
         text: i18n("This file can't be played")
-        explanation: player.errorString.length > 0 ? player.errorString : MediaFiles.displayPath(root.source)
+        explanation: {
+            const reason = player.errorString.length > 0 ? player.errorString : MediaFiles.displayPath(root.source);
+            if (Codecs.missing.length === 0) {
+                return reason;
+            }
+            // Likely why: the computer lacks a common format
+            const command = Codecs.installCommand();
+            return command.length > 0
+                ? i18n("%1\n\nThis computer can't play %2. Add them by running %3 in a terminal.", reason, Codecs.missingText, command)
+                : i18n("%1\n\nThis computer can't play %2.", reason, Codecs.missingText);
+        }
         helpfulAction: Kirigami.Action {
             text: root.hasNext ? i18n("Play next") : i18n("Go back")
             icon.name: root.hasNext ? "media-skip-forward" : "go-previous"

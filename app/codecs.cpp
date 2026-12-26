@@ -1,0 +1,73 @@
+// SPDX-FileCopyrightText: 2026 Plank Stream contributors
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+#include "codecs.h"
+
+#include <KLocalizedString>
+
+#include <QMediaFormat>
+#include <QStandardPaths>
+
+#include <dlfcn.h>
+
+using namespace Qt::StringLiterals;
+
+namespace
+{
+// libavcodec's major versions, newest first
+constexpr int newestMajor = 64;
+constexpr int oldestMajor = 58;
+}
+
+Codecs::Codecs(QObject *parent)
+    : QObject(parent)
+{
+    // FFmpeg's own decoders for each; hardware-only and stand-in ones (such as OpenH264) don't count
+    const QList<std::pair<const char *, QString>> wanted = {
+        {"h264", i18nc("@info video format", "H.264")},
+        {"hevc", i18nc("@info video format", "HEVC (H.265)")},
+        {"eac3", i18nc("@info sound format", "Dolby Digital Plus")},
+    };
+
+    // Asking Qt for its formats loads its FFmpeg plugin, and with it the libavcodec it uses; that one is
+    // looked at, as several versions can be installed side by side
+    QMediaFormat().supportedVideoCodecs(QMediaFormat::Decode);
+    void *library = nullptr;
+    for (int major = newestMajor; major >= oldestMajor && !library; --major) {
+        library = dlopen(QByteArray("libavcodec.so." + QByteArray::number(major)).constData(), RTLD_LAZY | RTLD_LOCAL | RTLD_NOLOAD);
+    }
+    // Without the plugin loaded (another backend), the newest installed
+    for (int major = newestMajor; major >= oldestMajor && !library; --major) {
+        library = dlopen(QByteArray("libavcodec.so." + QByteArray::number(major)).constData(), RTLD_LAZY | RTLD_LOCAL);
+    }
+    using FindDecoder = const void *(*)(const char *);
+    const auto find = library ? reinterpret_cast<FindDecoder>(dlsym(library, "avcodec_find_decoder_by_name")) : nullptr;
+    for (const auto &[decoder, name] : wanted) {
+        if (!find || !find(decoder)) {
+            m_missing << name;
+        }
+    }
+    // Kept loaded: Qt's FFmpeg plugin uses the same library
+}
+
+QStringList Codecs::missing() const
+{
+    return m_missing;
+}
+
+QString Codecs::missingText() const
+{
+    if (m_missing.size() < 2) {
+        return m_missing.value(0);
+    }
+    return i18nc("@info the last two of a list", "%1 and %2", m_missing.mid(0, m_missing.size() - 1).join(i18nc("@info list separator", ", ")), m_missing.last());
+}
+
+QString Codecs::installCommand() const
+{
+    // openSUSE's own tool adds them from Packman
+    if (!QStandardPaths::findExecutable(u"zypper"_s).isEmpty()) {
+        return u"sudo opi codecs"_s;
+    }
+    return {};
+}

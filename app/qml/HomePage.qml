@@ -209,7 +209,24 @@ BigscreenUI.Page {
         focus: true
 
         FocusScope {
-            implicitHeight: hero.implicitHeight
+            implicitHeight: hero.implicitHeight + (codecsNotice.visible ? codecsNotice.implicitHeight + Kirigami.Units.largeSpacing : 0)
+
+            // Under the banner while common formats are missing, until they're added
+            BigscreenUI.Label {
+                id: codecsNotice
+
+                x: root.contentMargins.left
+                y: hero.implicitHeight + Kirigami.Units.largeSpacing
+                width: hero.width
+                visible: Codecs.missing.length > 0
+                wrapMode: Text.Wrap
+                opacity: 0.8
+                text: Codecs.installCommand().length > 0
+                    ? i18n("Some videos won't play on this computer: %1 can't be played. Add them by running %2 in a terminal, or with BigScreen-Clean.",
+                           Codecs.missingText, Codecs.installCommand())
+                    : i18n("Some videos won't play on this computer: %1 can't be played. Add your distribution's full FFmpeg to play them.",
+                           Codecs.missingText)
+            }
 
             BigscreenUI.HeroBanner {
                 id: hero
