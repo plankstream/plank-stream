@@ -22,7 +22,7 @@ BigscreenUI.Page {
         { name: i18n("Videos"), icon: "folder-videos", url: StandardPaths.writableLocation(StandardPaths.MoviesLocation) },
         { name: i18n("Music"), icon: "folder-music", url: StandardPaths.writableLocation(StandardPaths.MusicLocation) },
         { name: i18n("Downloads"), icon: "folder-download", url: StandardPaths.writableLocation(StandardPaths.DownloadLocation) },
-        { name: i18n("Home"), icon: "user-home", url: StandardPaths.writableLocation(StandardPaths.HomeLocation) },
+        { name: i18nc("@item the home folder", "Home"), icon: "user-home", url: StandardPaths.writableLocation(StandardPaths.HomeLocation) },
         { name: i18n("Computer"), icon: "computer", url: "file:///" }
     ]
 

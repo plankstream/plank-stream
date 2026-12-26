@@ -193,6 +193,33 @@ BigscreenUI.ScrollablePage {
             onToggled: AppSettings.keepMusicPlaying = checked
         }
 
+        BigscreenUI.ComboBoxDelegate {
+            id: languageDelegate
+
+            // The system's language first, then each language there's a translation for
+            readonly property var choices: [{ code: "", name: i18nc("@item:inlistbox language", "System language") }].concat(Translations.languages)
+
+            text: i18n("Language")
+            icon.name: "preferences-desktop-locale"
+            model: choices
+            textRole: "name"
+            valueRole: "code"
+            currentIndex: Math.max(0, choices.findIndex(choice => choice.code === Translations.language))
+            descriptionItem.text: i18n("To add a language, put its translation (such as de.po) in %1 and restart Plank Stream.", Translations.folder)
+
+            onActivated: index => Translations.language = choices[index].code
+        }
+
+        BigscreenUI.ButtonDelegate {
+            id: restartDelegate
+
+            visible: Translations.restartNeeded
+            text: i18n("Restart to change the language")
+            icon.name: "view-refresh"
+
+            onClicked: Translations.restart()
+        }
+
         BigscreenUI.AboutDelegate {}
 
         BigscreenUI.Label {

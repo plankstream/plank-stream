@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "thumbnailprovider.h"
+#include "translations.h"
 
 #include <KAboutData>
 #include <KLocalizedQmlContext>
@@ -26,6 +27,8 @@ int main(int argc, char *argv[])
     QGuiApplication application(argc, argv);
 
     KLocalizedString::setApplicationDomain("plank-stream");
+    // Dropped-in translations and the chosen language, before anything is translated
+    Translations::setup("plank-stream");
     KAboutData aboutData(u"plank-stream"_s,
                          i18n("Plank Stream"),
                          QStringLiteral(PROJECT_VERSION),

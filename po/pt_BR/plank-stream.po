@@ -6,8 +6,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: plank-player\n"
-"Report-Msgid-Bugs-To: https://bugs.kde.org\n"
-"POT-Creation-Date: 2026-12-16 01:06+0000\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-26 12:45-0800\n"
 "PO-Revision-Date: 2026-11-23 05:32-0300\n"
 "Last-Translator: Marcus Gama <marcus.gama@kde.org>\n"
 "Language-Team: Brazilian Portuguese <kde-i18n-pt_BR@kde.org>\n"
@@ -18,42 +18,75 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "X-Generator: Lokalize 26.08.2\n"
 
+#: app/codecs.cpp:27
 #, kde-format
-msgctxt "NAME OF TRANSLATORS"
-msgid "Your names"
-msgstr "Marcus Gama"
+msgctxt "@info video format"
+msgid "H.264"
+msgstr "H.264"
 
+#: app/codecs.cpp:28
 #, kde-format
-msgctxt "EMAIL OF TRANSLATORS"
-msgid "Your emails"
-msgstr "marcus.gama@kde.com"
+msgctxt "@info video format"
+msgid "HEVC (H.265)"
+msgstr "HEVC (H.265)"
 
-#: app/main.cpp:30 app/qml/Main.qml:23 app/qml/Main.qml:96
+#: app/codecs.cpp:29
 #, kde-format
-msgid "Plank Player"
-msgstr "Plank Player"
+msgctxt "@info sound format"
+msgid "Dolby Digital Plus"
+msgstr "Dolby Digital Plus"
 
-#: app/main.cpp:32
+#: app/codecs.cpp:63
 #, kde-format
-msgid "Play videos and music on the big screen"
-msgstr "Reproduza vídeos e músicas na tela grande"
+msgctxt "@info list separator"
+msgid ", "
+msgstr ", "
 
-#: app/main.cpp:34
+#: app/codecs.cpp:63
+#, kde-format
+msgctxt "@info the last two of a list"
+msgid "%1 and %2"
+msgstr "%1 e %2"
+
+#: app/main.cpp:33 app/qml/Main.qml:26 app/qml/Main.qml:193
+#, kde-format
+msgid "Plank Stream"
+msgstr "Plank Stream"
+
+#: app/main.cpp:35
+#, kde-format
+msgid ""
+"Play videos and music from your media server and your own files on the big "
+"screen"
+msgstr ""
+"Reproduza vídeos e músicas do seu servidor de mídia e dos seus próprios "
+"arquivos na tela grande"
+
+#: app/main.cpp:37
 #, kde-format
 msgid "© 2021–2026 KDE Community"
 msgstr "© 2021–2026 Comunidade KDE"
 
-#: app/main.cpp:35
+#: app/main.cpp:38
+#, kde-format
+msgid ""
+"An independent fork of KDE's Plank Player that adds media servers such as "
+"Jellyfin. It isn't made by KDE."
+msgstr ""
+"Um fork independente do Plank Player do KDE que adiciona servidores de mídia "
+"como o Jellyfin. Não é feito pelo KDE."
+
+#: app/main.cpp:40
 #, kde-format
 msgid "Aditya Mehra"
 msgstr "Aditya Mehra"
 
-#: app/main.cpp:36
+#: app/main.cpp:41
 #, kde-format
 msgid "Devin Lin"
 msgstr "Devin Lin"
 
-#: app/main.cpp:44
+#: app/main.cpp:50
 #, kde-format
 msgid "Video or audio file to play"
 msgstr "Arquivo de vídeo ou áudio para reproduzir"
@@ -74,6 +107,48 @@ msgstr "Pasta"
 msgctxt "@info file type and size"
 msgid "%1 · %2"
 msgstr "%1 · %2"
+
+#: app/qml/components/JellyfinGrid.qml:94
+#, kde-format
+msgctxt "@info episodes not watched yet"
+msgid "%1 unwatched"
+msgid_plural "%1 unwatched"
+msgstr[0] "%1 não assistido"
+msgstr[1] "%1 não assistidos"
+
+#: app/qml/components/JellyfinGrid.qml:94
+#, kde-format
+msgid "Watched"
+msgstr "Assistido"
+
+#: app/qml/components/JellyfinGrid.qml:95
+#, kde-format
+msgctxt "@info year and what is left to watch"
+msgid "%1 · %2"
+msgstr "%1 · %2"
+
+#: app/qml/components/JellyfinGrid.qml:100
+#, kde-format
+msgctxt "@info number of items in a folder"
+msgid "%1 item"
+msgid_plural "%1 items"
+msgstr[0] "%1 item"
+msgstr[1] "%1 itens"
+
+#: app/qml/components/JellyfinGrid.qml:260
+#, kde-format
+msgid "Can't load this from the server"
+msgstr "Não foi possível carregar do servidor"
+
+#: app/qml/components/JellyfinGrid.qml:260 app/qml/LibraryPage.qml:207
+#, kde-format
+msgid "Nothing to play here"
+msgstr "Nada para reproduzir aqui"
+
+#: app/qml/components/JellyfinGrid.qml:263 app/qml/MediaServerPage.qml:318
+#, kde-format
+msgid "Try again"
+msgstr "Tentar novamente"
 
 #: app/qml/components/LocationsDialog.qml:40
 #, kde-format
@@ -103,73 +178,172 @@ msgstr "Como ~/Vídeos"
 msgid "There's no folder at %1"
 msgstr "Não existe nenhuma pasta em %1"
 
-#: app/qml/components/PlaybackOptionsDrawer.qml:45
+#: app/qml/components/PlaybackOptionsDrawer.qml:47
 #, kde-format
 msgctxt "@item track title and language"
 msgid "%1 (%2)"
 msgstr "%1 (%2)"
 
-#: app/qml/components/PlaybackOptionsDrawer.qml:47
+#: app/qml/components/PlaybackOptionsDrawer.qml:49
 #, kde-format
 msgctxt "@item numbered track"
 msgid "Track %1"
 msgstr "Faixa %1"
 
-#: app/qml/components/PlaybackOptionsDrawer.qml:56
+#: app/qml/components/PlaybackOptionsDrawer.qml:58
 #, kde-format
 msgctxt "@item no subtitles"
 msgid "Off"
 msgstr "Desligado"
 
-#: app/qml/components/PlaybackOptionsDrawer.qml:61
+#: app/qml/components/PlaybackOptionsDrawer.qml:63
 #, kde-format
 msgctxt "@item playback speed"
 msgid "Normal"
 msgstr "Normal"
 
-#: app/qml/components/PlaybackOptionsDrawer.qml:61
+#: app/qml/components/PlaybackOptionsDrawer.qml:63
 #, kde-format
 msgctxt "@item playback speed"
 msgid "%1×"
 msgstr "%1×"
 
-#: app/qml/components/PlaybackOptionsDrawer.qml:66
+#: app/qml/components/PlaybackOptionsDrawer.qml:68
 #, kde-format
 msgctxt "@item video fill mode"
 msgid "Fit to screen"
 msgstr "Ajustar à tela"
 
-#: app/qml/components/PlaybackOptionsDrawer.qml:67
+#: app/qml/components/PlaybackOptionsDrawer.qml:69
 #, kde-format
 msgctxt "@item video fill mode"
 msgid "Fill screen"
 msgstr "Preencher a tela"
 
-#: app/qml/components/PlaybackOptionsDrawer.qml:68
+#: app/qml/components/PlaybackOptionsDrawer.qml:70
 #, kde-format
 msgctxt "@item video fill mode"
 msgid "Stretch"
 msgstr "Esticar"
 
-#: app/qml/components/PlaybackOptionsDrawer.qml:125 app/qml/PlayerPage.qml:247
+#: app/qml/components/PlaybackOptionsDrawer.qml:127 app/qml/PlayerPage.qml:637
 #, kde-format
 msgid "Audio track"
 msgstr "Faixa de áudio"
 
-#: app/qml/components/PlaybackOptionsDrawer.qml:126 app/qml/PlayerPage.qml:253
+#: app/qml/components/PlaybackOptionsDrawer.qml:128 app/qml/PlayerPage.qml:643
 #, kde-format
 msgid "Subtitles"
 msgstr "Legendas"
 
-#: app/qml/components/PlaybackOptionsDrawer.qml:127 app/qml/PlayerPage.qml:259
+#: app/qml/components/PlaybackOptionsDrawer.qml:129 app/qml/PlayerPage.qml:649
 #, kde-format
 msgid "Playback speed"
 msgstr "Velocidade de reprodução"
 
-#: app/qml/components/PlaybackOptionsDrawer.qml:128 app/qml/PlayerPage.qml:264
+#: app/qml/components/PlaybackOptionsDrawer.qml:130 app/qml/PlayerPage.qml:654
 #, kde-format
 msgid "Picture"
 msgstr "Imagem"
+
+#: app/qml/components/ServerItemMenu.qml:55 app/qml/JellyfinDetailsPage.qml:215
+#: app/qml/Main.qml:51 app/qml/Main.qml:130 app/qml/MediaServerPage.qml:108
+#, kde-format
+msgid "Media Server"
+msgstr "Servidor de mídia"
+
+#: app/qml/components/ServerItemMenu.qml:87
+#, kde-format
+msgid "Couldn't save that on the server: %1"
+msgstr "Não foi possível salvar isso no servidor: %1"
+
+#: app/qml/components/ServerItemMenu.qml:109
+#, kde-format
+msgid "Play album"
+msgstr "Reproduzir álbum"
+
+#: app/qml/components/ServerItemMenu.qml:109
+#, kde-format
+msgid "Open"
+msgstr "Abrir"
+
+#: app/qml/components/ServerItemMenu.qml:109 app/qml/HomePage.qml:490
+#: app/qml/JellyfinDetailsPage.qml:192
+#, kde-format
+msgid "Play"
+msgstr "Reproduzir"
+
+#: app/qml/components/ServerItemMenu.qml:113
+#, kde-format
+msgid "Show songs"
+msgstr "Mostrar músicas"
+
+#: app/qml/components/ServerItemMenu.qml:116
+#, kde-format
+msgid "Details"
+msgstr "Detalhes"
+
+#: app/qml/components/ServerItemMenu.qml:120
+#: app/qml/JellyfinDetailsPage.qml:207
+#, kde-format
+msgid "Mark as unwatched"
+msgstr "Marcar como não assistido"
+
+#: app/qml/components/ServerItemMenu.qml:122
+#: app/qml/JellyfinDetailsPage.qml:207
+#, kde-format
+msgid "Mark as watched"
+msgstr "Marcar como assistido"
+
+#: app/qml/components/ServerItemMenu.qml:123
+#, kde-format
+msgid "Every episode, on every device"
+msgstr "Todos os episódios, em todos os dispositivos"
+
+#: app/qml/components/ServerItemMenu.qml:123
+#, kde-format
+msgid "On every device"
+msgstr "Em todos os dispositivos"
+
+#: app/qml/components/ServerItemMenu.qml:126
+#, kde-format
+msgid "Remove from favorites"
+msgstr "Remover dos favoritos"
+
+#: app/qml/components/ServerItemMenu.qml:128
+#, kde-format
+msgid "Add to favorites"
+msgstr "Adicionar aos favoritos"
+
+#: app/qml/components/UpNextCard.qml:107
+#, kde-format
+msgctxt "@info:status what plays after this"
+msgid "Up next"
+msgstr "A seguir"
+
+#: app/qml/components/UpNextCard.qml:122
+#, kde-format
+msgctxt "@info:status countdown in minutes and seconds"
+msgid "Plays in %1"
+msgstr "Começa em %1"
+
+#: app/qml/components/UpNextCard.qml:123
+#, kde-format
+msgctxt "@info:status countdown"
+msgid "Plays in %1 second"
+msgid_plural "Plays in %1 seconds"
+msgstr[0] "Começa em %1 segundo"
+msgstr[1] "Começa em %1 segundos"
+
+#: app/qml/components/UpNextCard.qml:136
+#, kde-format
+msgid "Play now"
+msgstr "Reproduzir agora"
+
+#: app/qml/components/UpNextCard.qml:143
+#, kde-format
+msgid "Cancel"
+msgstr "Cancelar"
 
 #: app/qml/HomePage.qml:19 app/qml/LibraryPage.qml:22
 #: app/qml/LibraryPage.qml:31
@@ -188,65 +362,319 @@ msgstr "Músicas"
 msgid "Downloads"
 msgstr "Downloads"
 
-#: app/qml/HomePage.qml:22 app/qml/LibraryPage.qml:25 app/qml/Main.qml:51
+#: app/qml/HomePage.qml:22 app/qml/LibraryPage.qml:25
 #, kde-format
+msgctxt "@item the home folder"
 msgid "Home"
-msgstr "Início"
+msgstr "Pasta pessoal"
 
-#: app/qml/HomePage.qml:71 app/qml/HomePage.qml:103
+#: app/qml/HomePage.qml:109 app/qml/JellyfinSearchPage.qml:99
+#: app/qml/MediaServerPage.qml:121
+#, kde-format
+msgctxt "@info season and episode numbers, episode name"
+msgid "S%1E%2 · %3"
+msgstr "T%1E%2 · %3"
+
+#: app/qml/HomePage.qml:166 app/qml/JellyfinSearchPage.qml:81
+#: app/qml/MediaServerPage.qml:106
+#, kde-format
+msgctxt "@title series name and season name"
+msgid "%1 · %2"
+msgstr "%1 · %2"
+
+#: app/qml/HomePage.qml:168 app/qml/HomePage.qml:278
+#, kde-format
+msgid "Favorites"
+msgstr "Favoritos"
+
+#: app/qml/HomePage.qml:225
+#, kde-format
+msgid ""
+"Some videos won't play on this computer: %1 can't be played. Add them by "
+"running %2 in a terminal, or with BigScreen-Clean."
+msgstr ""
+"Alguns vídeos não serão reproduzidos neste computador: não é possível "
+"reproduzir %1. Adicione-os executando %2 em um terminal ou com o BigScreen-"
+"Clean."
+
+#: app/qml/HomePage.qml:227
+#, kde-format
+msgid ""
+"Some videos won't play on this computer: %1 can't be played. Add your "
+"distribution's full FFmpeg to play them."
+msgstr ""
+"Alguns vídeos não serão reproduzidos neste computador: não é possível "
+"reproduzir %1. Instale o FFmpeg completo da sua distribuição para reproduzi-"
+"los."
+
+#: app/qml/HomePage.qml:238 app/qml/HomePage.qml:316 app/qml/HomePage.qml:341
 #, kde-format
 msgid "Continue watching"
 msgstr "Continuar assistindo"
 
-#: app/qml/HomePage.qml:71
+#: app/qml/HomePage.qml:238
 #, kde-format
 msgid "Welcome"
 msgstr "Bem-vindo"
 
-#: app/qml/HomePage.qml:72
+#: app/qml/HomePage.qml:239
 #, kde-format
 msgid "Play your media"
 msgstr "Reproduza sua mídia"
 
-#: app/qml/HomePage.qml:77 app/qml/HomePage.qml:195
+#: app/qml/HomePage.qml:245 app/qml/HomePage.qml:490
+#: app/qml/JellyfinDetailsPage.qml:192
 #, kde-format
 msgid "Resume"
 msgstr "Continuar"
 
-#: app/qml/HomePage.qml:77
+#: app/qml/HomePage.qml:245
 #, kde-format
 msgid "Browse videos"
 msgstr "Navegar pelos vídeos"
 
-#: app/qml/HomePage.qml:88 app/qml/HomePage.qml:201
+#: app/qml/HomePage.qml:245
+#, kde-format
+msgid "Browse media server"
+msgstr "Explorar o servidor de mídia"
+
+#: app/qml/HomePage.qml:262 app/qml/HomePage.qml:496
+#: app/qml/JellyfinDetailsPage.qml:201
 #, kde-format
 msgid "Start over"
 msgstr "Recomeçar"
 
-#: app/qml/HomePage.qml:88
+#: app/qml/HomePage.qml:262
 #, kde-format
 msgid "Browse music"
 msgstr "Navegar pelas músicas"
 
-#: app/qml/HomePage.qml:132
+#: app/qml/HomePage.qml:328
+#, kde-format
+msgid "Next up"
+msgstr "Próximos"
+
+#: app/qml/HomePage.qml:341
+#, kde-format
+msgid "Continue on this computer"
+msgstr "Continuar neste computador"
+
+#: app/qml/HomePage.qml:372
+#, kde-format
+msgid "Played on this computer"
+msgstr "Reproduzido neste computador"
+
+#: app/qml/HomePage.qml:372
 #, kde-format
 msgid "Recently played"
 msgstr "Recentemente reproduzidos"
 
-#: app/qml/HomePage.qml:161
+#: app/qml/HomePage.qml:402
+#, kde-format
+msgid "Recently watched"
+msgstr "Assistido recentemente"
+
+#: app/qml/HomePage.qml:414
 #, kde-format
 msgid "Folders"
 msgstr "Pastas"
 
-#: app/qml/HomePage.qml:195
-#, kde-format
-msgid "Play"
-msgstr "Reproduzir"
-
-#: app/qml/HomePage.qml:206
+#: app/qml/HomePage.qml:501
 #, kde-format
 msgid "Remove from history"
 msgstr "Remover do histórico"
+
+#: app/qml/JellyfinDetailsPage.qml:41
+#, kde-format
+msgctxt "@info running time"
+msgid "%1 min"
+msgid_plural "%1 min"
+msgstr[0] "%1 min"
+msgstr[1] "%1 min"
+
+#: app/qml/JellyfinDetailsPage.qml:44
+#, kde-format
+msgctxt "@info running time in hours"
+msgid "%1 h"
+msgstr "%1 h"
+
+#: app/qml/JellyfinDetailsPage.qml:45
+#, kde-format
+msgctxt "@info running time in hours and minutes"
+msgid "%1 h %2 min"
+msgstr "%1 h %2 min"
+
+#: app/qml/JellyfinDetailsPage.qml:76
+#, kde-format
+msgctxt "@info season and episode numbers"
+msgid "Season %1, Episode %2"
+msgstr "Temporada %1, episódio %2"
+
+#: app/qml/JellyfinDetailsPage.qml:94
+#, kde-format
+msgctxt "@info rating out of 10"
+msgid "★ %1"
+msgstr "★ %1"
+
+#: app/qml/JellyfinDetailsPage.qml:97 app/qml/PlayerPage.qml:606
+#, kde-format
+msgctxt "@info time of day the video ends"
+msgid "Ends at %1"
+msgstr "Termina às %1"
+
+#: app/qml/JellyfinDetailsPage.qml:110
+#, kde-format
+msgctxt "@info video resolution"
+msgid "4K"
+msgstr "4K"
+
+#: app/qml/JellyfinDetailsPage.qml:112
+#, kde-format
+msgctxt "@info video resolution"
+msgid "HD"
+msgstr "HD"
+
+#: app/qml/JellyfinDetailsPage.qml:115
+#, kde-format
+msgctxt "@info video format"
+msgid "Dolby Vision"
+msgstr "Dolby Vision"
+
+#: app/qml/JellyfinDetailsPage.qml:117
+#, kde-format
+msgctxt "@info video format"
+msgid "HDR"
+msgstr "HDR"
+
+#: app/qml/JellyfinDetailsPage.qml:190
+#, kde-format
+msgctxt "@action:button seconds until it plays"
+msgid "Resume in %1"
+msgstr "Retomar em %1"
+
+#: app/qml/JellyfinDetailsPage.qml:191
+#, kde-format
+msgctxt "@action:button seconds until it plays"
+msgid "Play in %1"
+msgstr "Reproduzir em %1"
+
+#: app/qml/JellyfinDetailsPage.qml:213
+#, kde-format
+msgid "Go to series"
+msgstr "Ir para a série"
+
+#: app/qml/Jellyfin.qml:89
+#, kde-format
+msgid "The server no longer accepts this sign-in. Sign in again."
+msgstr "O servidor não aceita mais este login. Entre novamente."
+
+#: app/qml/Jellyfin.qml:89
+#, kde-format
+msgid "The user name or password is wrong."
+msgstr "O nome de usuário ou a senha está incorreto."
+
+#: app/qml/Jellyfin.qml:91
+#, kde-format
+msgid ""
+"Can't reach the server. Check the address and that the server is running."
+msgstr ""
+"Não foi possível alcançar o servidor. Verifique o endereço e se o servidor "
+"está em execução."
+
+#: app/qml/Jellyfin.qml:93
+#, kde-format
+msgid "The server answered with an error (%1)."
+msgstr "O servidor respondeu com um erro (%1)."
+
+#: app/qml/Jellyfin.qml:112
+#, kde-format
+msgid "Type the server's IP address or name."
+msgstr "Digite o endereço IP ou o nome do servidor."
+
+#: app/qml/Jellyfin.qml:121
+#, kde-format
+msgid "This doesn't look like a Jellyfin server."
+msgstr "Isso não parece um servidor Jellyfin."
+
+#: app/qml/Jellyfin.qml:618
+#, kde-format
+msgctxt "@info episode number and name"
+msgid "%1. %2"
+msgstr "%1. %2"
+
+#: app/qml/Jellyfin.qml:628
+#, kde-format
+msgctxt "@info series name, season and episode numbers, episode name"
+msgid "%1 S%2E%3 · %4"
+msgstr "%1 T%2E%3 · %4"
+
+#: app/qml/Jellyfin.qml:629
+#, kde-format
+msgctxt "@info series name and episode name"
+msgid "%1 · %2"
+msgstr "%1 · %2"
+
+#: app/qml/JellyfinSearchPage.qml:83
+#, kde-format
+msgctxt "@title where a page was opened from"
+msgid "Search"
+msgstr "Pesquisa"
+
+#: app/qml/JellyfinSearchPage.qml:155
+#, kde-format
+msgctxt "@info:placeholder server name"
+msgid "Search %1"
+msgstr "Pesquisar em %1"
+
+#: app/qml/JellyfinSearchPage.qml:155
+#, kde-format
+msgid "Search the media server"
+msgstr "Pesquisar no servidor de mídia"
+
+#: app/qml/JellyfinSearchPage.qml:194
+#, kde-format
+msgid "Movies"
+msgstr "Filmes"
+
+#: app/qml/JellyfinSearchPage.qml:199
+#, kde-format
+msgid "Shows"
+msgstr "Séries"
+
+#: app/qml/JellyfinSearchPage.qml:204
+#, kde-format
+msgid "Episodes"
+msgstr "Episódios"
+
+#: app/qml/JellyfinSearchPage.qml:213
+#, kde-format
+msgid "Artists"
+msgstr "Artistas"
+
+#: app/qml/JellyfinSearchPage.qml:222
+#, kde-format
+msgid "Albums"
+msgstr "Álbuns"
+
+#: app/qml/JellyfinSearchPage.qml:231
+#, kde-format
+msgid "Songs"
+msgstr "Músicas"
+
+#: app/qml/JellyfinSearchPage.qml:253
+#, kde-format
+msgid "Nothing called “%1”"
+msgstr "Nada chamado “%1”"
+
+#: app/qml/JellyfinSearchPage.qml:253
+#, kde-format
+msgid "Search for films, shows, episodes and music"
+msgstr "Pesquise filmes, séries, episódios e músicas"
+
+#: app/qml/JellyfinSearchPage.qml:254
+#, kde-format
+msgid "Try fewer letters or another word."
+msgstr "Tente menos letras ou outra palavra."
 
 #: app/qml/LibraryPage.qml:26
 #, kde-format
@@ -258,11 +686,6 @@ msgstr "Computador"
 msgid "All"
 msgstr "Todos"
 
-#: app/qml/LibraryPage.qml:207
-#, kde-format
-msgid "Nothing to play here"
-msgstr "Nada para reproduzir aqui"
-
 #: app/qml/LibraryPage.qml:208
 #, kde-format
 msgid "Videos, music and folders in %1 will appear here."
@@ -273,47 +696,57 @@ msgstr "Vídeos, músicas e pastas em %1 aparecerão aqui."
 msgid "Go up"
 msgstr "Ir pra cima"
 
-#: app/qml/Main.qml:57
+#: app/qml/Main.qml:118
+#, kde-format
+msgid "Home"
+msgstr "Início"
+
+#: app/qml/Main.qml:124
 #, kde-format
 msgid "Library"
 msgstr "Biblioteca"
 
-#: app/qml/Main.qml:62
+#: app/qml/Main.qml:136
 #, kde-format
 msgid "Settings"
 msgstr "Configurações"
 
-#: app/qml/MediaFiles.qml:80
+#: app/qml/Main.qml:269
+#, kde-format
+msgid "Showing the album art"
+msgstr "Mostrando a capa do álbum"
+
+#: app/qml/MediaFiles.qml:95
 #, kde-format
 msgctxt "@info bytes"
 msgid "B"
 msgstr "B"
 
-#: app/qml/MediaFiles.qml:80
+#: app/qml/MediaFiles.qml:95
 #, kde-format
 msgctxt "@info kilobytes"
 msgid "KB"
 msgstr "KB"
 
-#: app/qml/MediaFiles.qml:80
+#: app/qml/MediaFiles.qml:95
 #, kde-format
 msgctxt "@info megabytes"
 msgid "MB"
 msgstr "MB"
 
-#: app/qml/MediaFiles.qml:80
+#: app/qml/MediaFiles.qml:95
 #, kde-format
 msgctxt "@info gigabytes"
 msgid "GB"
 msgstr "GB"
 
-#: app/qml/MediaFiles.qml:87
+#: app/qml/MediaFiles.qml:102
 #, kde-format
 msgctxt "@info file size, e.g. 1.2 GB"
 msgid "%1 %2"
 msgstr "%1 %2"
 
-#: app/qml/MediaFiles.qml:92
+#: app/qml/MediaFiles.qml:107
 #, kde-format
 msgctxt "@info time left to watch"
 msgid "%1 min left"
@@ -321,92 +754,459 @@ msgid_plural "%1 min left"
 msgstr[0] "%1 min restante"
 msgstr[1] "%1 min restantes"
 
-#: app/qml/PlayerPage.qml:112
+#: app/qml/MediaServerPage.qml:242
+#, kde-format
+msgid "Search"
+msgstr "Pesquisar"
+
+#: app/qml/MediaServerPage.qml:249
+#, kde-format
+msgctxt "@title server name"
+msgid "Libraries on %1"
+msgstr "Bibliotecas em %1"
+
+#: app/qml/MediaServerPage.qml:249
+#, kde-format
+msgid "Libraries"
+msgstr "Bibliotecas"
+
+#: app/qml/MediaServerPage.qml:266
+#, kde-format
+msgid "Latest Shows"
+msgstr "Séries mais recentes"
+
+#: app/qml/MediaServerPage.qml:274
+#, kde-format
+msgid "Latest Movies"
+msgstr "Filmes mais recentes"
+
+#: app/qml/MediaServerPage.qml:282
+#, kde-format
+msgid "Latest Music"
+msgstr "Músicas mais recentes"
+
+#: app/qml/MediaServerPage.qml:315
+#, kde-format
+msgid "Can't load the libraries"
+msgstr "Não foi possível carregar as bibliotecas"
+
+#: app/qml/MediaServerPage.qml:315
+#, kde-format
+msgid "No libraries on this server"
+msgstr "Nenhuma biblioteca neste servidor"
+
+#: app/qml/MediaServerPage.qml:336
+#, kde-format
+msgid "No media server connected"
+msgstr "Nenhum servidor de mídia conectado"
+
+#: app/qml/MediaServerPage.qml:337
+#, kde-format
+msgid ""
+"Connect to your Jellyfin server to play its films, series and music. You can "
+"also do this in Settings."
+msgstr ""
+"Conecte-se ao seu servidor Jellyfin para reproduzir seus filmes, séries e "
+"músicas. Você também pode fazer isso nas Configurações."
+
+#: app/qml/MediaServerPage.qml:339 app/qml/MediaServerSignInPage.qml:180
+#, kde-format
+msgid "Connect"
+msgstr "Conectar"
+
+#: app/qml/MediaServerSignInPage.qml:96 app/qml/SettingsPage.qml:33
+#, kde-format
+msgid "Connect to a media server"
+msgstr "Conectar a um servidor de mídia"
+
+#: app/qml/MediaServerSignInPage.qml:103
+#, kde-format
+msgid ""
+"Play the films, series and music on your Jellyfin server. Use the address "
+"you open it with in a web browser: Jellyfin listens on port 8096 unless it "
+"was changed."
+msgstr ""
+"Reproduza os filmes, séries e músicas do seu servidor Jellyfin. Use o "
+"endereço com que você o abre no navegador: o Jellyfin escuta na porta 8096, "
+"a menos que tenha sido alterada."
+
+#: app/qml/MediaServerSignInPage.qml:120
+#, kde-format
+msgid "Connection type"
+msgstr "Tipo de conexão"
+
+#: app/qml/MediaServerSignInPage.qml:139
+#, kde-format
+msgid "Server IP address or name"
+msgstr "Endereço IP ou nome do servidor"
+
+#: app/qml/MediaServerSignInPage.qml:149 app/qml/MediaServerSignInPage.qml:150
+#, kde-format
+msgid "Port"
+msgstr "Porta"
+
+#: app/qml/MediaServerSignInPage.qml:161
+#, kde-format
+msgid "User name"
+msgstr "Nome de usuário"
+
+#: app/qml/MediaServerSignInPage.qml:169
+#, kde-format
+msgid "Password"
+msgstr "Senha"
+
+#: app/qml/MediaServerSignInPage.qml:180
+#, kde-format
+msgid "Connecting…"
+msgstr "Conectando…"
+
+#: app/qml/PlayerPage.qml:353
+#, kde-format
+msgid "Playing music"
+msgstr "Reproduzindo música"
+
+#: app/qml/PlayerPage.qml:353
+#, kde-format
+msgid "Playing a video"
+msgstr "Reproduzindo um vídeo"
+
+#: app/qml/PlayerPage.qml:476
 #, kde-format
 msgid "Resuming from %1"
 msgstr "Retomando a partir de %1"
 
-#: app/qml/PlayerPage.qml:162
+#: app/qml/PlayerPage.qml:540
 #, kde-format
 msgctxt "@info song title and artist"
 msgid "%1 — %2"
 msgstr "%1 — %2"
 
-#: app/qml/PlayerPage.qml:189
+#: app/qml/PlayerPage.qml:567
 #, kde-format
 msgid "This file can't be played"
 msgstr "Este arquivo não pode ser reproduzido"
 
-#: app/qml/PlayerPage.qml:192
+#: app/qml/PlayerPage.qml:576
+#, kde-format
+msgid ""
+"%1\n"
+"\n"
+"This computer can't play %2. Add them by running %3 in a terminal."
+msgstr ""
+"%1\n"
+"\n"
+"Este computador não consegue reproduzir %2. Adicione-os executando %3 em um "
+"terminal."
+
+#: app/qml/PlayerPage.qml:577
+#, kde-format
+msgid ""
+"%1\n"
+"\n"
+"This computer can't play %2."
+msgstr ""
+"%1\n"
+"\n"
+"Este computador não consegue reproduzir %2."
+
+#: app/qml/PlayerPage.qml:580
 #, kde-format
 msgid "Play next"
 msgstr "Reproduzir próxima"
 
-#: app/qml/PlayerPage.qml:192
+#: app/qml/PlayerPage.qml:580
 #, kde-format
 msgid "Go back"
 msgstr "Voltar"
 
-#: app/qml/PlayerPage.qml:209
+#: app/qml/PlayerPage.qml:598
 #, kde-format
 msgctxt "@info position in the play queue"
 msgid "%1 of %2"
 msgstr "%1 de %2"
 
-#: app/qml/PlayerPage.qml:218
+#: app/qml/PlayerPage.qml:610
 #, kde-format
 msgctxt "@info video height, such as 1080p"
 msgid "%1p"
 msgstr "%1p"
 
-#: app/qml/PlayerPage.qml:222
+#: app/qml/PlayerPage.qml:617
 #, kde-format
 msgctxt "@info playback speed"
 msgid "%1×"
 msgstr "%1×"
 
-#: app/qml/SettingsPage.qml:23
+#: app/qml/SettingsPage.qml:25
+#, kde-format
+msgctxt "@title"
+msgid "Media Server"
+msgstr "Servidor de mídia"
+
+#: app/qml/SettingsPage.qml:35
+#, kde-format
+msgctxt "@info server type, user name and address"
+msgid "Jellyfin · Signed in as %1 · %2"
+msgstr "Jellyfin · Conectado como %1 · %2"
+
+#: app/qml/SettingsPage.qml:36
+#, kde-format
+msgid "Play the films, series and music on your Jellyfin server"
+msgstr "Reproduza os filmes, séries e músicas do seu servidor Jellyfin"
+
+#: app/qml/SettingsPage.qml:46 app/qml/SettingsPage.qml:276
+#, kde-format
+msgid "Sign out"
+msgstr "Sair"
+
+#: app/qml/SettingsPage.qml:47
+#, kde-format
+msgid "Forget the sign-in on this device"
+msgstr "Esquecer o login neste dispositivo"
+
+#: app/qml/SettingsPage.qml:56
 #, kde-format
 msgctxt "@title"
 msgid "General"
 msgstr "Geral"
 
-#: app/qml/SettingsPage.qml:37
+#: app/qml/SettingsPage.qml:67
+#, kde-format
+msgid "Show Library"
+msgstr "Mostrar Biblioteca"
+
+#: app/qml/SettingsPage.qml:68
+#, kde-format
+msgid "The Library tab plays videos and music stored on this computer"
+msgstr ""
+"A aba Biblioteca reproduz vídeos e músicas armazenados neste computador"
+
+#: app/qml/SettingsPage.qml:78
+#, kde-format
+msgid "Show Favorites"
+msgstr "Mostrar Favoritos"
+
+#: app/qml/SettingsPage.qml:79
+#, kde-format
+msgid ""
+"A row of the media server's favorites on Home. Add them from a card's menu "
+"(C key)."
+msgstr ""
+"Uma fileira com os favoritos do servidor de mídia no Início. Adicione-os "
+"pelo menu de um cartão (tecla C)."
+
+#: app/qml/SettingsPage.qml:90
+#, kde-format
+msgctxt "@item:inlistbox the tab the app opens on"
+msgid "Last tab used"
+msgstr "Última aba usada"
+
+#: app/qml/SettingsPage.qml:91
+#, kde-format
+msgctxt "@item:inlistbox the tab the app opens on"
+msgid "Home"
+msgstr "Início"
+
+#: app/qml/SettingsPage.qml:92
+#, kde-format
+msgctxt "@item:inlistbox the tab the app opens on"
+msgid "Library"
+msgstr "Biblioteca"
+
+#: app/qml/SettingsPage.qml:93
+#, kde-format
+msgctxt "@item:inlistbox the tab the app opens on"
+msgid "Media Server"
+msgstr "Servidor de mídia"
+
+#: app/qml/SettingsPage.qml:96
+#, kde-format
+msgid "Start on"
+msgstr "Iniciar em"
+
+#: app/qml/SettingsPage.qml:115
+#, kde-format
+msgid "Screen saver"
+msgstr "Protetor de tela"
+
+#: app/qml/SettingsPage.qml:117
+#, kde-format
+msgctxt "@item:inlistbox screen saver"
+msgid "Off"
+msgstr "Desativado"
+
+#: app/qml/SettingsPage.qml:118
+#, kde-format
+msgctxt "@item:inlistbox screen saver starts after"
+msgid "After %1 minute"
+msgid_plural "After %1 minutes"
+msgstr[0] "Após %1 minuto"
+msgstr[1] "Após %1 minutos"
+
+#: app/qml/SettingsPage.qml:128
+#, kde-format
+msgctxt "@item:inlistbox screen saver shows"
+msgid "Animated scenes"
+msgstr "Cenas animadas"
+
+#: app/qml/SettingsPage.qml:129
+#, kde-format
+msgctxt "@item:inlistbox screen saver shows"
+msgid "Your pictures"
+msgstr "Suas imagens"
+
+#: app/qml/SettingsPage.qml:130
+#, kde-format
+msgctxt "@item:inlistbox screen saver shows"
+msgid "Both, taking turns"
+msgstr "Ambos, alternando"
+
+#: app/qml/SettingsPage.qml:135
+#, kde-format
+msgid "Screen saver shows"
+msgstr "O protetor de tela mostra"
+
+#: app/qml/SettingsPage.qml:143
+#, kde-format
+msgid "To see your own pictures, put them in %1 and choose Your pictures."
+msgstr ""
+"Para ver suas próprias imagens, coloque-as em %1 e escolha Suas imagens."
+
+#: app/qml/SettingsPage.qml:150
+#, kde-format
+msgid "Looking for pictures in %1…"
+msgstr "Procurando imagens em %1…"
+
+#: app/qml/SettingsPage.qml:153
+#, kde-format
+msgid ""
+"No pictures in %1 yet, so the animated scenes show. Put pictures there, in "
+"folders too if you like."
+msgstr ""
+"Ainda não há imagens em %1, então as cenas animadas são mostradas. Coloque "
+"imagens lá, em pastas também, se quiser."
+
+#: app/qml/SettingsPage.qml:155
+#, kde-format
+msgid ""
+"%2 picture in %3 and its folders. Add or remove pictures there at any time."
+msgid_plural ""
+"%2 pictures in %3 and its folders. Add or remove pictures there at any time."
+msgstr[0] ""
+"%2 imagem em %3 e suas pastas. Adicione ou remova imagens lá a qualquer "
+"momento."
+msgstr[1] ""
+"%2 imagens em %3 e suas pastas. Adicione ou remova imagens lá a qualquer "
+"momento."
+
+#: app/qml/SettingsPage.qml:167
+#, kde-format
+msgid "Preview the screen saver"
+msgstr "Pré-visualizar o protetor de tela"
+
+#: app/qml/SettingsPage.qml:168
+#, kde-format
+msgid ""
+"While music plays, the album art shows after 30 seconds instead. Any button "
+"puts it away."
+msgstr ""
+"Enquanto toca música, a capa do álbum aparece após 30 segundos. Qualquer "
+"botão a esconde."
+
+#: app/qml/SettingsPage.qml:177
+#, kde-format
+msgid "Ask before closing"
+msgstr "Perguntar antes de fechar"
+
+#: app/qml/SettingsPage.qml:178
+#, kde-format
+msgid ""
+"Pressing Back on the tabs asks before closing Plank Stream. Off closes it "
+"right away."
+msgstr ""
+"Pressionar Voltar nas abas pergunta antes de fechar o Plank Stream. "
+"Desativado, ele fecha na hora."
+
+#: app/qml/SettingsPage.qml:188
+#, kde-format
+msgid "Keep music playing when I leave"
+msgstr "Continuar a música quando eu sair"
+
+#: app/qml/SettingsPage.qml:189
+#, kde-format
+msgid "Music goes on while you use Home or another app. Videos always pause."
+msgstr ""
+"A música continua enquanto você usa o Início ou outro aplicativo. Os vídeos "
+"sempre pausam."
+
+#: app/qml/SettingsPage.qml:200
+#, kde-format
+msgctxt "@item:inlistbox language"
+msgid "System language"
+msgstr "Idioma do sistema"
+
+#: app/qml/SettingsPage.qml:202
+#, kde-format
+msgid "Language"
+msgstr "Idioma"
+
+#: app/qml/SettingsPage.qml:208
+#, kde-format
+msgid ""
+"To add a language, put its translation (such as de.po) in %1 and restart "
+"Plank Stream."
+msgstr ""
+"Para adicionar um idioma, coloque a tradução (por exemplo de.po) em %1 e "
+"reinicie o Plank Stream."
+
+#: app/qml/SettingsPage.qml:217
+#, kde-format
+msgid "Restart to change the language"
+msgstr "Reiniciar para mudar o idioma"
+
+#: app/qml/SettingsPage.qml:228
 #, kde-format
 msgctxt "@title"
 msgid "History"
 msgstr "Histórico"
 
-#: app/qml/SettingsPage.qml:44
+#: app/qml/SettingsPage.qml:235
 #, kde-format
 msgid "Save watch history"
 msgstr "Salvar histórico de visualização"
 
-#: app/qml/SettingsPage.qml:55
+#: app/qml/SettingsPage.qml:246
 #, kde-format
 msgid "Clear watch history"
 msgstr "Limpar histórico de visualização"
 
-#: app/qml/SettingsPage.qml:65
+#: app/qml/SettingsPage.qml:256
+#, kde-format
+msgid "Sign out of %1?"
+msgstr "Sair de %1?"
+
+#: app/qml/SettingsPage.qml:269
+#, kde-format
+msgid ""
+"You'll need the password to connect again. Your watch history on this device "
+"is kept."
+msgstr ""
+"Você precisará da senha para se conectar novamente. Seu histórico de "
+"reprodução neste dispositivo é mantido."
+
+#: app/qml/SettingsPage.qml:284
 #, kde-format
 msgid "Clear watch history?"
 msgstr "Limpar histórico de visualização?"
 
-#: app/qml/SettingsPage.qml:78
+#: app/qml/SettingsPage.qml:297
 #, kde-format
 msgid "Your recently watched media and playback positions will be cleared."
 msgstr ""
 "Os conteúdos que você assistiu recentemente e as posições de reprodução "
 "serão apagadas."
 
-#: app/qml/SettingsPage.qml:85
+#: app/qml/SettingsPage.qml:304
 #, kde-format
 msgid "Clear"
 msgstr "Limpar"
-
-#~ msgctxt "@title"
-#~ msgid "Appearance"
-#~ msgstr "Aparência"
-
-#~ msgid "Press 'esc' or the [←] Back button to close"
-#~ msgstr "Pressione 'Esc' ou o botão Voltar [←] para fechar"

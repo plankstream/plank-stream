@@ -63,6 +63,25 @@ git fetch upstream
 git merge upstream/master
 ```
 
+## Languages
+
+Plank Stream comes in English, Spanish, German, French and Brazilian Portuguese, and in part in about 40 more languages whose translations of the original Plank Player's text carried over from KDE. The Spanish, German, French and Brazilian Portuguese translations were written as starters, to be checked by native speakers; corrections are welcome.
+
+In Settings, **Language** chooses the language, or follows the system's. It changes after a restart, which the setting offers.
+
+### Adding or correcting a language
+
+No building needed:
+
+1. Copy the template, [`po/plank-stream.pot`](po/plank-stream.pot), and name it for the language: `nl.po`, `it.po`, `pt_PT.po` and so on. A translation tool such as Lokalize or Poedit can start one from the template too.
+2. Translate what you like. Lines left empty show in English.
+3. Put the file in `~/.local/share/plank-stream/translations/` (for everyone on the computer: `/usr/share/plank-stream/translations/`).
+4. Restart Plank Stream. The language is in the list; choose it.
+
+Plank Stream compiles the file itself at start-up, so gettext's tools aren't needed. A file there also replaces an installed translation of the same language, so it works for fixing one. Compiled `.mo` files work as well.
+
+To share a translation, send the `.po` file or open a pull request adding it as `po/LANG/plank-stream.po`. When the text changes, `po/update.sh` refreshes the template and every translation from the source.
+
 ## Licence
 
 GPL-2.0-or-later, like Plank Player. The original authors are Aditya Mehra and Devin Lin of the KDE Community.

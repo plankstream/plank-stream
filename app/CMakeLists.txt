@@ -20,6 +20,8 @@ qt_add_executable(plank-stream
     powerinhibitor.h
     thumbnailprovider.cpp
     thumbnailprovider.h
+    translations.cpp
+    translations.h
 )
 
 ecm_add_qml_module(plank-stream
