@@ -27,6 +27,7 @@ find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS
     Multimedia
     Concurrent
     DBus
+    Network
 )
 
 find_package(KF6 ${KF6_MIN_VERSION} REQUIRED COMPONENTS

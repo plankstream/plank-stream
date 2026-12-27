@@ -26,6 +26,10 @@ Settings {
     // Whether music keeps playing on going to Home or another app; videos always pause
     property bool keepMusicPlaying: false
 
+    // Seconds of a media server's video read ahead of what plays, so a busy server doesn't pause the
+    // picture; 0 for off. Playing waits for up to 10 seconds of it first
+    property int bufferSeconds: 30
+
     // Whether Back on the tab bar asks before closing the app; off closes it at once
     property bool confirmQuit: true
 

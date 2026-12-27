@@ -409,7 +409,7 @@ BigscreenUI.Page {
     MediaPlayer {
         id: player
 
-        source: Jellyfin.isItemUrl(root.source) ? Jellyfin.streamUrl(root.source) : root.source
+        source: root.__buffered ? StreamBuffer.proxy(root.__remoteSource, AppSettings.bufferSeconds) : root.__remoteSource
         videoOutput: videoOutput
         audioOutput: AudioOutput {
             id: audioOutput
@@ -417,11 +417,19 @@ BigscreenUI.Page {
 
         onSourceChanged: {
             root.__resumed = false;
+            root.__waiting = false;
+            if (!root.__buffered) {
+                StreamBuffer.stop();
+            }
             play();
         }
 
         // Pausing and playing again save where it is, and tell a media server at once
         onPlayingChanged: {
+            // Played by hand while waiting for the buffer: no more waiting
+            if (playing) {
+                root.__waiting = false;
+            }
             if (root.__resumed) {
                 root.saveProgress();
             }
@@ -476,6 +484,7 @@ BigscreenUI.Page {
                     toast.show(i18n("Resuming from %1", MediaFiles.formatTime(position)), "media-playback-start");
                 }
                 Jellyfin.reportStarted(root.source, resuming ? position : 0, false);
+                root.__waitForBuffer();
 
                 // Where the credits start, and a series plays on into its next episode, wherever it was started
                 const playing = root.source.toString();
@@ -498,6 +507,46 @@ BigscreenUI.Page {
             }
         }
     }
+
+    // A media server's video is read ahead, so a busy server doesn't pause the picture. Playing waits
+    // until some is fetched, at the start and whenever what was fetched runs out
+    readonly property url __remoteSource: Jellyfin.isItemUrl(source) ? Jellyfin.streamUrl(source) : source
+    readonly property bool __buffered: AppSettings.bufferSeconds > 0 && Jellyfin.isItemUrl(source) && !Jellyfin.isAudioUrl(source)
+    readonly property real __startSeconds: Math.min(10, AppSettings.bufferSeconds)
+    property bool __waiting: false
+
+    function __waitForBuffer(): void {
+        if (!__buffered || StreamBuffer.hasSeconds(__startSeconds)) {
+            return;
+        }
+        __waiting = true;
+        player.pause();
+    }
+
+    Binding {
+        target: StreamBuffer
+        property: "duration"
+        value: player.duration
+        when: root.__buffered && player.duration > 0
+    }
+
+    Connections {
+        target: StreamBuffer
+        enabled: root.__buffered
+
+        function onStatusChanged(): void {
+            if (root.__waiting) {
+                if (StreamBuffer.hasSeconds(root.__startSeconds)) {
+                    root.__waiting = false;
+                    player.play();
+                }
+            } else if (StreamBuffer.starving && player.playing && root.__resumed) {
+                root.__waitForBuffer();
+            }
+        }
+    }
+
+    Component.onDestruction: StreamBuffer.stop()
 
     // Save progress every 10 seconds
     Timer {
@@ -623,7 +672,7 @@ BigscreenUI.Page {
         position: root.scrubbing ? root.__scrubTarget : player.position
         duration: player.duration
         playing: player.playing
-        busy: !root.failed && (player.mediaStatus === MediaPlayer.LoadingMedia || player.mediaStatus === MediaPlayer.BufferingMedia || player.mediaStatus === MediaPlayer.StalledMedia)
+        busy: !root.failed && (root.__waiting || player.mediaStatus === MediaPlayer.LoadingMedia || player.mediaStatus === MediaPlayer.BufferingMedia || player.mediaStatus === MediaPlayer.StalledMedia)
         hasPrevious: root.hasPrevious
         hasNext: root.hasNext
 
@@ -710,6 +759,25 @@ BigscreenUI.Page {
         onCancelRequested: root.__upNextCancelled = true
         onFocusReleased: overlay.forceActiveFocus()
         onControlsRequested: overlay.show()
+    }
+
+    // How much is fetched while playing waits for it
+    Rectangle {
+        anchors.centerIn: parent
+        visible: root.__waiting
+        width: bufferingLabel.implicitWidth + Kirigami.Units.gridUnit * 2
+        height: bufferingLabel.implicitHeight + Kirigami.Units.gridUnit
+        radius: Kirigami.Units.cornerRadius
+        color: Qt.rgba(0, 0, 0, 0.6)
+
+        BigscreenUI.Label {
+            id: bufferingLabel
+
+            anchors.centerIn: parent
+            color: "white"
+            text: i18nc("@info seconds of video fetched so far, of how many", "Buffering… %1 of %2 seconds",
+                        Math.min(Math.floor(StreamBuffer.secondsAhead), root.__startSeconds), root.__startSeconds)
+        }
     }
 
     BigscreenUI.Toast {

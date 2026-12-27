@@ -50,6 +50,21 @@ BigscreenUI.ScrollablePage {
             onClicked: signOutDialog.open()
         }
 
+        BigscreenUI.ComboBoxDelegate {
+            id: bufferDelegate
+
+            readonly property var seconds: [0, 10, 30, 60]
+
+            visible: Jellyfin.signedIn
+            text: i18n("Buffer ahead")
+            icon.name: "media-playback-start"
+            model: seconds.map(s => s === 0 ? i18nc("@item:inlistbox buffer ahead", "Off")
+                                            : i18ncp("@item:inlistbox buffer ahead", "%1 second", "%1 seconds", s))
+            currentIndex: Math.max(0, seconds.indexOf(AppSettings.bufferSeconds))
+
+            onActivated: index => AppSettings.bufferSeconds = seconds[index]
+        }
+
         BigscreenUI.Label {
             Layout.topMargin: Kirigami.Units.gridUnit
             Layout.bottomMargin: Kirigami.Units.largeSpacing

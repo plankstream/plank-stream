@@ -18,6 +18,8 @@ qt_add_executable(plank-stream
     codecs.h
     powerinhibitor.cpp
     powerinhibitor.h
+    streambuffer.cpp
+    streambuffer.h
     thumbnailprovider.cpp
     thumbnailprovider.h
     translations.cpp
@@ -110,6 +112,7 @@ target_link_libraries(plank-stream PRIVATE
     Qt::Quick
     Qt::QuickControls2
     Qt::Multimedia
+    Qt::Network
     Qt::Concurrent
     KF6::ConfigCore
     KF6::I18n
