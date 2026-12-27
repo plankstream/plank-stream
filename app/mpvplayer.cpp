@@ -4,6 +4,7 @@
 #include "mpvplayer.h"
 
 #include <MpvQt/mpvcontroller.h>
+#include <MpvQt/mpvqt_version.h>
 
 #include <QElapsedTimer>
 #include <QLocale>
@@ -40,6 +41,8 @@ MpvPlayer::MpvPlayer(QQuickItem *parent)
     connect(mpvController(), &MpvController::propertyChanged, this, &MpvPlayer::onPropertyChanged, Qt::QueuedConnection);
     connect(mpvController(), &MpvController::fileLoaded, this, &MpvPlayer::onFileLoaded, Qt::QueuedConnection);
     connect(mpvController(), &MpvController::endFile, this, &MpvPlayer::onEndFile, Qt::QueuedConnection);
+#if MPVQT_VERSION >= 0x010201
+    // Older MpvQt, as in Leap 16, doesn't tell this: the video then stays "loaded", which looks the same
     connect(
         mpvController(),
         &MpvController::playbackRestart,
@@ -50,6 +53,7 @@ MpvPlayer::MpvPlayer(QQuickItem *parent)
             }
         },
         Qt::QueuedConnection);
+#endif
 
     // A file loaded before the picture can be drawn would play without it
     connect(this, &MpvAbstractItem::ready, this, [this] {
@@ -361,9 +365,9 @@ void MpvPlayer::updateSilence()
         setProperty(u"ao"_s, u"null"_s);
         command({u"ao-reload"_s});
         waitForSoundClosed(mpvController());
-        m_silence->command({u"loadfile"_s, u"av://lavfi:anullsrc=channel_layout=5.1:sample_rate=48000"_s});
+        m_silence->command(QStringList{u"loadfile"_s, u"av://lavfi:anullsrc=channel_layout=5.1:sample_rate=48000"_s});
     } else {
-        m_silence->command({u"stop"_s});
+        m_silence->command(QStringList{u"stop"_s});
         waitForSoundClosed(m_silence);
         setProperty(u"ao"_s, u"pipewire,pulse"_s);
         command({u"ao-reload"_s});
