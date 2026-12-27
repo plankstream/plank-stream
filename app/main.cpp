@@ -10,12 +10,20 @@
 #include <KAboutData>
 #include <KLocalizedQmlContext>
 #include <KLocalizedString>
+#include <KSignalHandler>
 
 #include <QCommandLineParser>
 #include <QDir>
 #include <QGuiApplication>
 #include <QIcon>
 #include <QQmlApplicationEngine>
+
+#include <csignal>
+
+#ifdef HAVE_MPV
+#include <QQuickWindow>
+#include <clocale>
+#endif
 
 using namespace Qt::StringLiterals;
 
@@ -25,7 +33,17 @@ int main(int argc, char *argv[])
         qputenv("QT_QUICK_CONTROLS_STYLE", "org.kde.desktop");
     }
 
+#ifdef HAVE_MPV
+    // libmpv draws the picture with OpenGL, which Qt's own player uses here too
+    QQuickWindow::setGraphicsApi(QSGRendererInterface::OpenGL);
+#endif
+
     QGuiApplication application(argc, argv);
+
+#ifdef HAVE_MPV
+    // libmpv reads numbers in its options the C way, with a dot, whatever the language
+    std::setlocale(LC_NUMERIC, "C");
+#endif
 
     KLocalizedString::setApplicationDomain("plank-stream");
     // Dropped-in translations and the chosen language, before anything is translated
@@ -69,6 +87,14 @@ int main(int argc, char *argv[])
     if (engine.rootObjects().isEmpty()) {
         return 1;
     }
+
+    // Shutting down or logging out asks apps to end: quit properly then, so the TV's refresh rate
+    // is put back before the desktop keeps it for next time
+    KSignalHandler::self()->watchSignal(SIGTERM);
+    KSignalHandler::self()->watchSignal(SIGINT);
+    QObject::connect(KSignalHandler::self(), &KSignalHandler::signalReceived, &application, [](int) {
+        QGuiApplication::quit();
+    });
 
     return application.exec();
 }

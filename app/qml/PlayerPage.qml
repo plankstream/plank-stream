@@ -395,7 +395,7 @@ BigscreenUI.Page {
         onQuitRequested: root.T.ApplicationWindow.window?.close()
     }
     Connections {
-        target: player
+        target: root.player
         function onPositionChanged(): void {
             const position = player.position;
             const step = position - mediaControls.__lastPosition;
@@ -406,27 +406,58 @@ BigscreenUI.Page {
         }
     }
 
-    MediaPlayer {
-        id: player
+    // Qt's player, or with surround sound to a soundbar on, libmpv's, which sends it untouched.
+    // Given when the page opens and kept, so a change in Settings counts from the next time
+    property bool useMpv: false
+    readonly property QtObject player: __createPlayer()
+    // What shows the picture, and its fill mode
+    readonly property Item picture: player instanceof Item ? player : videoOutput
 
-        source: root.__buffered ? StreamBuffer.proxy(root.__remoteSource, AppSettings.bufferSeconds) : root.__remoteSource
-        videoOutput: videoOutput
-        audioOutput: AudioOutput {
-            id: audioOutput
+    // Played through the buffer for a media server's videos
+    readonly property url __playSource: __buffered ? StreamBuffer.proxy(__remoteSource, AppSettings.bufferSeconds) : __remoteSource
+
+    function __createPlayer(): QtObject {
+        if (useMpv) {
+            const component = Qt.createComponent("org.kde.plank.player", "MpvPlayer", Component.PreferSynchronous);
+            const mpv = component.status === Component.Ready ? component.createObject(videoArea, { passthrough: Passthrough.codecs }) : null;
+            if (mpv) {
+                mpv.anchors.fill = videoArea;
+                mpv.visible = Qt.binding(() => !root.audioOnly);
+                mpv.source = Qt.binding(() => root.__playSource);
+                // The sound output may have been changed since Settings let it take surround sound
+                Passthrough.setOutputEnabled(true);
+                return mpv;
+            }
+            console.warn("Plank Stream: the libmpv player couldn't start:", component.errorString());
         }
+        return qtPlayer.createObject(root);
+    }
 
-        onSourceChanged: {
+    Component {
+        id: qtPlayer
+
+        MediaPlayer {
+            source: root.__playSource
+            videoOutput: videoOutput
+            audioOutput: AudioOutput {}
+        }
+    }
+
+    Connections {
+        target: root.player
+
+        function onSourceChanged(): void {
             root.__resumed = false;
             root.__waiting = false;
             root.__matchingRate = false;
             if (!root.__buffered) {
                 StreamBuffer.stop();
             }
-            play();
+            root.player.play();
         }
 
         // Pausing and playing again save where it is, and tell a media server at once
-        onPlayingChanged: {
+        function onPlayingChanged(): void {
             if (root.__resumed) {
                 root.saveProgress();
             }
@@ -438,19 +469,19 @@ BigscreenUI.Page {
             }
         }
 
-        onMediaStatusChanged: {
-            if (mediaStatus === MediaPlayer.LoadedMedia && !root.__resumed) {
+        function onMediaStatusChanged(): void {
+            if (root.player.mediaStatus === MediaPlayer.LoadedMedia && !root.__resumed) {
                 root.__resumed = true;
 
                 // Load saved settings for media
                 const settings = PlaybackSettings.load(root.source);
-                playbackRate = settings.playbackRate;
-                videoOutput.fillMode = settings.fillMode;
-                if (settings.audioTrack >= 0 && settings.audioTrack < audioTracks.length) {
-                    activeAudioTrack = settings.audioTrack;
+                root.player.playbackRate = settings.playbackRate;
+                root.picture.fillMode = settings.fillMode;
+                if (settings.audioTrack >= 0 && settings.audioTrack < root.player.audioTracks.length) {
+                    root.player.activeAudioTrack = settings.audioTrack;
                 }
-                if (settings.subtitleTrack >= -1 && settings.subtitleTrack < subtitleTracks.length) {
-                    activeSubtitleTrack = settings.subtitleTrack;
+                if (settings.subtitleTrack >= -1 && settings.subtitleTrack < root.player.subtitleTracks.length) {
+                    root.player.activeSubtitleTrack = settings.subtitleTrack;
                 }
 
                 // Tracks not picked here start in the user's language, rather than whatever the file has first
@@ -462,11 +493,11 @@ BigscreenUI.Page {
                         if (root.source.toString() !== playing) {
                             return;
                         }
-                        if (!pickedAudio && choice.audio !== undefined && choice.audio < audioTracks.length && choice.audio !== activeAudioTrack) {
-                            activeAudioTrack = choice.audio;
+                        if (!pickedAudio && choice.audio !== undefined && choice.audio < root.player.audioTracks.length && choice.audio !== root.player.activeAudioTrack) {
+                            root.player.activeAudioTrack = choice.audio;
                         }
-                        if (!pickedSubtitle && choice.subtitle !== undefined && choice.subtitle < subtitleTracks.length) {
-                            activeSubtitleTrack = choice.subtitle;
+                        if (!pickedSubtitle && choice.subtitle !== undefined && choice.subtitle < root.player.subtitleTracks.length) {
+                            root.player.activeSubtitleTrack = choice.subtitle;
                         }
                     });
                 }
@@ -475,9 +506,9 @@ BigscreenUI.Page {
                 const serverPosition = Jellyfin.serverPosition(root.source);
                 const position = root.startOver ? 0 : (serverPosition >= 0 ? serverPosition : History.resumePosition(root.source));
                 // Not worth resuming right at the start
-                const resuming = position > 10000 && seekable;
+                const resuming = position > 10000 && root.player.seekable;
                 if (resuming) {
-                    setPosition(position);
+                    root.player.setPosition(position);
                     toast.show(i18n("Resuming from %1", MediaFiles.formatTime(position)), "media-playback-start");
                 }
                 Jellyfin.reportStarted(root.source, resuming ? position : 0, false);
@@ -496,7 +527,7 @@ BigscreenUI.Page {
                         root.serverNext = next;
                     }
                 });
-            } else if (mediaStatus === MediaPlayer.EndOfMedia) {
+            } else if (root.player.mediaStatus === MediaPlayer.EndOfMedia) {
                 if (root.hasNext && !root.__upNextCancelled) {
                     root.playNext(true);
                 } else {
@@ -605,7 +636,14 @@ BigscreenUI.Page {
 
         anchors.fill: parent
         fillMode: VideoOutput.PreserveAspectFit
-        visible: !root.audioOnly
+        visible: !root.audioOnly && !(root.player instanceof Item)
+    }
+
+    // Where libmpv's player shows its picture
+    Item {
+        id: videoArea
+
+        anchors.fill: parent
     }
 
     // Audio files show their cover art
@@ -754,10 +792,10 @@ BigscreenUI.Page {
 
     PlaybackOptionsDrawer {
         id: optionsDrawer
-        player: player
+        player: root.player
         // Choices are kept for the item, not the address it streams from, which has the sign-in in it
         source: root.source
-        videoOutput: videoOutput
+        videoOutput: root.picture
     }
 
     // A clock in the corner while the controls show

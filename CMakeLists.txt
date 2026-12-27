@@ -32,9 +32,17 @@ find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS
 
 find_package(KF6 ${KF6_MIN_VERSION} REQUIRED COMPONENTS
     Config
+    CoreAddons
     I18n
     Kirigami
     KIO
+)
+
+# The second player, for sending Dolby sound untouched to a soundbar or receiver
+find_package(MpvQt 1.0)
+set_package_properties(MpvQt PROPERTIES
+    TYPE OPTIONAL
+    PURPOSE "Sending Dolby and DTS sound untouched to a soundbar or receiver"
 )
 
 ecm_find_qmlmodule(org.kde.bigscreen.ui 1.0)

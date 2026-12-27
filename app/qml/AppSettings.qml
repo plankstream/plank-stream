@@ -34,6 +34,9 @@ Settings {
     // the TV is black for a moment at each switch, so it's off at first
     property bool matchFrameRate: false
 
+    // Whether Dolby and DTS sound goes untouched to a soundbar or receiver, through the libmpv player
+    property bool passthrough: false
+
     // Whether Back on the tab bar asks before closing the app; off closes it at once
     property bool confirmQuit: true
 

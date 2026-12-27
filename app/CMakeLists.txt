@@ -8,6 +8,8 @@ qt_add_executable(plank-stream
     mediacontrols.h
     mediafoldermodel.cpp
     mediafoldermodel.h
+    passthrough.cpp
+    passthrough.h
     picturefolder.cpp
     picturefolder.h
     playbackhistory.cpp
@@ -117,10 +119,17 @@ target_link_libraries(plank-stream PRIVATE
     Qt::Network
     Qt::Concurrent
     KF6::ConfigCore
+    KF6::CoreAddons
     KF6::I18n
     KF6::I18nQml
     KF6::KIOCore
 )
+
+if(MpvQt_FOUND)
+    target_sources(plank-stream PRIVATE mpvplayer.cpp mpvplayer.h)
+    target_compile_definitions(plank-stream PRIVATE HAVE_MPV)
+    target_link_libraries(plank-stream PRIVATE MpvQt::MpvQt)
+endif()
 
 install(TARGETS plank-stream ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})
 

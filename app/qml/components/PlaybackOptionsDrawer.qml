@@ -21,8 +21,10 @@ BigscreenUI.ContextDrawer {
         Picture
     }
 
-    required property MediaPlayer player
-    required property VideoOutput videoOutput
+    // Qt's MediaPlayer or the libmpv player, which has the same properties
+    required property QtObject player
+    // What shows the picture, with its fill mode: a VideoOutput, or the libmpv player
+    required property Item videoOutput
     // The item playing, to keep its track choices for; the player may stream it from another address
     required property url source
 

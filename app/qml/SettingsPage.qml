@@ -198,6 +198,24 @@ BigscreenUI.ScrollablePage {
         }
 
         BigscreenUI.SwitchDelegate {
+            id: passthroughDelegate
+
+            // Only when the TV says it takes such sound, which it passes on to a soundbar or receiver
+            visible: Passthrough.available && (Passthrough.codecs.length > 0 || AppSettings.passthrough)
+            text: i18n("Surround sound to a soundbar or receiver")
+            description: Passthrough.codecs.length > 0
+                ? i18n("Sends %1 sound untouched over HDMI, for the soundbar or receiver to play in surround; other surround sound is made into Dolby Digital 5.1 on the way. Volume is then set on the soundbar or receiver.", Passthrough.codecsText)
+                : i18n("The TV doesn't say it takes surround sound right now.")
+            icon.name: "audio-speakers-symbolic"
+            checked: AppSettings.passthrough
+
+            onToggled: {
+                AppSettings.passthrough = checked;
+                Passthrough.setOutputEnabled(checked);
+            }
+        }
+
+        BigscreenUI.SwitchDelegate {
             id: confirmQuitDelegate
 
             text: i18n("Ask before closing")

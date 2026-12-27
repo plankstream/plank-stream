@@ -29,7 +29,8 @@ BigscreenUI.ApplicationWindow {
         // A media server item may have been played on another device since, so ask where it was left first
         Jellyfin.refreshPosition(url, () => pageStack.push(playerPage, {
             source: url,
-            queue: queue && queue.length > 0 ? queue : [url]
+            queue: queue && queue.length > 0 ? queue : [url],
+            useMpv: AppSettings.passthrough && Passthrough.available
         }));
     }
 
@@ -38,7 +39,8 @@ BigscreenUI.ApplicationWindow {
         pageStack.push(playerPage, {
             source: url,
             queue: queue && queue.length > 0 ? queue : [url],
-            startOver: true
+            startOver: true,
+            useMpv: AppSettings.passthrough && Passthrough.available
         });
     }
 
