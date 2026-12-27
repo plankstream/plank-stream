@@ -1,5 +1,7 @@
 qt_add_executable(plank-stream
     folders.cpp
+    framerate.cpp
+    framerate.h
     folders.h
     main.cpp
     mediacontrols.cpp

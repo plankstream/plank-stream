@@ -383,9 +383,9 @@ BigscreenUI.Page {
         canGoPrevious: true
         canSeek: player.seekable
 
-        onPlayRequested: player.play()
+        onPlayRequested: if (!root.playing) root.togglePlaying()
         onPauseRequested: player.pause()
-        onPlayPauseRequested: root.playing ? player.pause() : player.play()
+        onPlayPauseRequested: root.togglePlaying()
         onStopRequested: player.pause()
         onNextRequested: root.playNext(false)
         onPreviousRequested: root.skipBack()
@@ -418,6 +418,7 @@ BigscreenUI.Page {
         onSourceChanged: {
             root.__resumed = false;
             root.__waiting = false;
+            root.__matchingRate = false;
             if (!root.__buffered) {
                 StreamBuffer.stop();
             }
@@ -426,10 +427,6 @@ BigscreenUI.Page {
 
         // Pausing and playing again save where it is, and tell a media server at once
         onPlayingChanged: {
-            // Played by hand while waiting for the buffer: no more waiting
-            if (playing) {
-                root.__waiting = false;
-            }
             if (root.__resumed) {
                 root.saveProgress();
             }
@@ -484,6 +481,7 @@ BigscreenUI.Page {
                     toast.show(i18n("Resuming from %1", MediaFiles.formatTime(position)), "media-playback-start");
                 }
                 Jellyfin.reportStarted(root.source, resuming ? position : 0, false);
+                root.__matchFrameRate();
                 root.__waitForBuffer();
 
                 // Where the credits start, and a series plays on into its next episode, wherever it was started
@@ -515,6 +513,49 @@ BigscreenUI.Page {
     readonly property real __startSeconds: Math.min(10, AppSettings.bufferSeconds)
     property bool __waiting: false
 
+    // The screen's refresh rate is switched to match the video; playing waits for the TV meanwhile
+    property bool __matchingRate: false
+
+    function __matchFrameRate(): void {
+        const fps = player.metaData.value(MediaMetaData.VideoFrameRate);
+        const screen = T.ApplicationWindow.window?.screen?.name ?? "";
+        if (!AppSettings.matchFrameRate || !player.hasVideo || !(fps > 0) || screen.length === 0) {
+            FrameRate.restore();
+            return;
+        }
+        __matchingRate = true;
+        player.pause();
+        FrameRate.match(screen, fps);
+    }
+
+    // Play pressed while waiting for the buffer or the TV plays at once
+    function togglePlaying(): void {
+        if (player.playing) {
+            player.pause();
+        } else {
+            __waiting = false;
+            __matchingRate = false;
+            player.play();
+        }
+    }
+
+    function __playWhenReady(): void {
+        if (!__waiting && !__matchingRate) {
+            player.play();
+        }
+    }
+
+    Connections {
+        target: FrameRate
+
+        function onReady(): void {
+            if (root.__matchingRate) {
+                root.__matchingRate = false;
+                root.__playWhenReady();
+            }
+        }
+    }
+
     function __waitForBuffer(): void {
         if (!__buffered || StreamBuffer.hasSeconds(__startSeconds)) {
             return;
@@ -538,7 +579,7 @@ BigscreenUI.Page {
             if (root.__waiting) {
                 if (StreamBuffer.hasSeconds(root.__startSeconds)) {
                     root.__waiting = false;
-                    player.play();
+                    root.__playWhenReady();
                 }
             } else if (StreamBuffer.starving && player.playing && root.__resumed) {
                 root.__waitForBuffer();
@@ -546,7 +587,10 @@ BigscreenUI.Page {
         }
     }
 
-    Component.onDestruction: StreamBuffer.stop()
+    Component.onDestruction: {
+        StreamBuffer.stop();
+        FrameRate.restore();
+    }
 
     // Save progress every 10 seconds
     Timer {
@@ -598,7 +642,7 @@ BigscreenUI.Page {
         // Tapping the picture shows or hides the controls
         TapHandler {
             onTapped: overlay.shown ? overlay.hide() : overlay.show()
-            onDoubleTapped: player.playing ? player.pause() : player.play()
+            onDoubleTapped: root.togglePlaying()
         }
     }
 
@@ -672,11 +716,11 @@ BigscreenUI.Page {
         position: root.scrubbing ? root.__scrubTarget : player.position
         duration: player.duration
         playing: player.playing
-        busy: !root.failed && (root.__waiting || player.mediaStatus === MediaPlayer.LoadingMedia || player.mediaStatus === MediaPlayer.BufferingMedia || player.mediaStatus === MediaPlayer.StalledMedia)
+        busy: !root.failed && (root.__waiting || root.__matchingRate || player.mediaStatus === MediaPlayer.LoadingMedia || player.mediaStatus === MediaPlayer.BufferingMedia || player.mediaStatus === MediaPlayer.StalledMedia)
         hasPrevious: root.hasPrevious
         hasNext: root.hasNext
 
-        onPlayPauseRequested: player.playing ? player.pause() : player.play()
+        onPlayPauseRequested: root.togglePlaying()
         onSeekRequested: position => player.setPosition(position)
         onPreviousRequested: root.skipBack()
         onNextRequested: root.playNext(false)
@@ -787,7 +831,7 @@ BigscreenUI.Page {
     Shortcut {
         sequences: ["Media Play", "Toggle Media Play/Pause"]
         enabled: root.visible
-        onActivated: player.playing ? player.pause() : player.play()
+        onActivated: root.togglePlaying()
     }
     Shortcut {
         sequences: ["Right", "Media Fast Forward"]

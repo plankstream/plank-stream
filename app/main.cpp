@@ -3,6 +3,7 @@
 //
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include "framerate.h"
 #include "thumbnailprovider.h"
 #include "translations.h"
 
@@ -55,6 +56,9 @@ int main(int argc, char *argv[])
     if (!parser.positionalArguments().isEmpty()) {
         initialUrl = QUrl::fromUserInput(parser.positionalArguments().constFirst(), QDir::currentPath(), QUrl::AssumeLocalFile);
     }
+
+    // A crash or a power cut may have left the TV at a video's refresh rate
+    FrameRate::restoreNow();
 
     QQmlApplicationEngine engine;
     KLocalization::setupLocalizedContext(&engine);

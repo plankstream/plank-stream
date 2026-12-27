@@ -187,6 +187,17 @@ BigscreenUI.ScrollablePage {
         }
 
         BigscreenUI.SwitchDelegate {
+            id: matchFrameRateDelegate
+
+            text: i18n("Match the video's frame rate")
+            description: i18n("Switches the TV to the video's rate, such as 24 Hz for films, for smooth camera pans. The picture goes black for a moment at each switch.")
+            icon.name: "video-display"
+            checked: AppSettings.matchFrameRate
+
+            onToggled: AppSettings.matchFrameRate = checked
+        }
+
+        BigscreenUI.SwitchDelegate {
             id: confirmQuitDelegate
 
             text: i18n("Ask before closing")

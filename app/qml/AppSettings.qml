@@ -30,6 +30,10 @@ Settings {
     // picture; 0 for off. Playing waits for up to 10 seconds of it first
     property int bufferSeconds: 30
 
+    // Whether the screen switches to a refresh rate that matches the video, such as 24 Hz for films;
+    // the TV is black for a moment at each switch, so it's off at first
+    property bool matchFrameRate: false
+
     // Whether Back on the tab bar asks before closing the app; off closes it at once
     property bool confirmQuit: true
 
