@@ -282,9 +282,48 @@ BigscreenUI.ApplicationWindow {
         onAboutToShow: Qt.quit()
     }
 
+    // After Plank Stream itself is updated, it starts again as the new version, but never cuts off what
+    // plays: with no player open, once nobody has pressed anything for a moment; with one, once it has
+    // been paused while away from the app for a while
+    property double __lastActivity: Date.now()
+    property double __awayPausedSince: 0
+    Connections {
+        target: ActivityMonitor
+        function onActivity(): void {
+            root.__lastActivity = Date.now();
+        }
+    }
+    Timer {
+        interval: 5000
+        repeat: true
+        running: AppUpdate.updated
+        onTriggered: {
+            const player = root.pageStack.find(item => item.audioOnly !== undefined);
+            const now = Date.now();
+            if (!player) {
+                if (now - root.__lastActivity >= 15000) {
+                    AppUpdate.restart();
+                }
+            } else if (player.playing || root.active) {
+                root.__awayPausedSince = 0;
+            } else if (root.__awayPausedSince === 0) {
+                root.__awayPausedSince = now;
+            } else if (now - root.__awayPausedSince >= 10 * 60000) {
+                AppUpdate.restart();
+            }
+        }
+    }
+
+    BigscreenUI.Toast {
+        id: updatedToast
+    }
+
     Component.onCompleted: {
-        // Open on the tab chosen in the settings, or the one used last
-        const start = AppSettings.startTab === "last" ? AppSettings.lastTab : AppSettings.startTab;
+        // Open on the tab chosen in the settings, or the one used last; after an update, on the one it was on
+        const start = AppUpdate.restarted || AppSettings.startTab === "last" ? AppSettings.lastTab : AppSettings.startTab;
+        if (AppUpdate.restarted) {
+            updatedToast.show(i18n("Plank Stream was updated"), "update-none");
+        }
         showTab(start);
         if (start === "mediaServer") {
             mediaServerPage.focusContent();

@@ -3,6 +3,7 @@
 //
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include "appupdate.h"
 #include "framerate.h"
 #include "thumbnailprovider.h"
 #include "translations.h"
@@ -67,8 +68,13 @@ int main(int argc, char *argv[])
     QCommandLineParser parser;
     aboutData.setupCommandLine(&parser);
     parser.addPositionalArgument(u"file"_s, i18n("Video or audio file to play"), u"[file]"_s);
+    // Given by the old version when it starts the new one after an update
+    QCommandLineOption afterUpdate(u"after-update"_s);
+    afterUpdate.setFlags(QCommandLineOption::HiddenFromHelp);
+    parser.addOption(afterUpdate);
     parser.process(application);
     aboutData.processCommandLine(&parser);
+    AppUpdate::setRestarted(parser.isSet(afterUpdate));
 
     QUrl initialUrl;
     if (!parser.positionalArguments().isEmpty()) {
