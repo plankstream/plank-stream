@@ -16,7 +16,7 @@ Plank Stream is an independent fork of KDE's [Plank Player](https://invent.kde.o
 - **Surround sound to a soundbar or receiver** in Settings (off at first): sends Dolby Digital sound untouched over HDMI, and over the TV's ARC to a soundbar, to be played in surround. Other surround sound, such as Dolby Digital Plus, is made into Dolby Digital 5.1 on the way, as most TVs pass nothing else to a soundbar; Dolby Digital Plus, Dolby TrueHD and DTS go untouched when the TV says it takes them. Volume is then set on the soundbar or receiver. While paused, silent Dolby sound goes on, so the soundbar doesn't pop. It shows only when the TV takes surround sound, and needs libmpv through MpvQt (package `mpvqt` on openSUSE) and `pactl`.
 - **Starts again after an update:** when a package update replaces Plank Stream while it runs, it starts again as the new version, back on the tab it was on: once nobody has pressed anything for 15 seconds. While something is open in the player, it waits until the player closes, or until it has been paused for 10 minutes while away from the app. It waits until zypper or Discover has finished installing.
 - **Pauses when you leave:** going to Home or another app pauses what plays, so two things don't play at once. **Keep music playing when I leave** in Settings lets music go on.
-- **Codec check:** some distributions' FFmpeg leaves out H.264, HEVC and Dolby Digital Plus, so many videos won't play. Home then says which are missing and how to add them (on openSUSE, `sudo opi codecs`, which adds them from Packman; the package recommends `opi`).
+- **Codec check:** some distributions' FFmpeg leaves out H.264, HEVC and Dolby Digital Plus, so many videos won't play. Home then says which are missing and how to add them (on openSUSE, `sudo opi codecs`, which adds them from Packman; the package recommends `opi`. On Kalpa, where opi can't change the read-only system, it gives a `transactional-update` command instead).
 - **Media controls:** media keys, KDE Connect and other apps can see what plays and pause or skip it (MPRIS).
 
 Emby and Plex may follow; the settings and tabs are named "Media Server" for that reason.
@@ -42,6 +42,18 @@ openSUSE's own FFmpeg can't play H.264 or HEVC video, which most films and shows
 sudo zypper in opi
 opi codecs
 ```
+
+### On Kalpa
+
+Kalpa's system is read-only, so packages go in with `transactional-update` and take effect after a restart. Plasma Bigscreen isn't there at first, so it goes in too:
+
+```
+sudo zypper ar -f https://download.opensuse.org/repositories/home:nhaas1234:PlankStream/openSUSE_Tumbleweed/ plank-stream
+sudo transactional-update --continue pkg install plasma6-bigscreen plank-stream
+sudo reboot
+```
+
+`--continue` builds on the newest snapshot, so an update Kalpa has installed but not yet started isn't lost. For the codecs, opi doesn't work on Kalpa. If BigScreen-Clean is installed, `sudo /usr/libexec/bigscreen-clean-codecs-transactional` adds the same ones from Packman in a new snapshot, for the next restart; otherwise Plank Stream's Home shows a command that does it.
 
 ## Building
 
