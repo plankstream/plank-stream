@@ -68,6 +68,18 @@ QString Codecs::missingText() const
 QString Codecs::installCommand() const
 {
     const QStringList ids = OsRelease::ids();
+    // openSUSE's read-only systems (Kalpa, Aeon, MicroOS): opi can't change them, so the codecs go into a
+    // new snapshot, with BigScreen-Clean's script when it's there, and take effect at the next start
+    if (ids.contains(u"microos"_s) || ids.contains(u"opensuse-microos"_s)) {
+        const QString script = u"/usr/libexec/bigscreen-clean-codecs-transactional"_s;
+        if (QFile::exists(script)) {
+            return u"sudo "_s + script + u" && sudo reboot"_s;
+        }
+        const QString project = ids.contains(u"opensuse-slowroll"_s) ? u"openSUSE_Slowroll"_s : u"openSUSE_Tumbleweed"_s;
+        return u"sudo transactional-update --continue run sh -c 'zypper addrepo --refresh --priority 70 https://ftp.fau.de/packman/suse/"_s
+            + project
+            + u"/ packman; zypper --gpg-auto-import-keys refresh && zypper --non-interactive dist-upgrade --from packman --allow-downgrade --allow-vendor-change' && sudo reboot"_s;
+    }
     // openSUSE's own tool adds them from Packman
     if (!QStandardPaths::findExecutable(u"zypper"_s).isEmpty()) {
         return u"sudo opi codecs"_s;
