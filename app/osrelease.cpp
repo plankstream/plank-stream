@@ -4,6 +4,7 @@
 #include "osrelease.h"
 
 #include <QFile>
+#include <QSysInfo>
 
 using namespace Qt::StringLiterals;
 
@@ -20,6 +21,11 @@ OsRelease::OsRelease(QObject *parent)
 bool OsRelease::openSuse() const
 {
     return m_openSuse;
+}
+
+QString OsRelease::hostName() const
+{
+    return QSysInfo::machineHostName().section(u'.', 0, 0);
 }
 
 QStringList OsRelease::ids()

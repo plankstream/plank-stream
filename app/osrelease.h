@@ -15,11 +15,14 @@ class OsRelease : public QObject
 
     // True on openSUSE (Tumbleweed, Slowroll, Leap and the others)
     Q_PROPERTY(bool openSuse READ openSuse CONSTANT)
+    // This computer's name, without any domain, such as "FrontComputer"
+    Q_PROPERTY(QString hostName READ hostName CONSTANT)
 
 public:
     explicit OsRelease(QObject *parent = nullptr);
 
     bool openSuse() const;
+    QString hostName() const;
     // The distribution's ID and the ones it's like, such as "opensuse-tumbleweed", "opensuse", "suse"
     static QStringList ids();
 

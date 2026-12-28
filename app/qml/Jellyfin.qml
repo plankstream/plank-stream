@@ -6,6 +6,8 @@ pragma Singleton
 import QtQml
 import QtCore
 
+import org.kde.plank.player
+
 // The connection to a Jellyfin server: signing in, browsing and the addresses of streams and pictures
 //
 // Items from the server are kept as "jellyfin:<item id>?media=video&title=<name>" addresses, so the
@@ -16,6 +18,8 @@ QtObject {
 
     readonly property string clientName: "Plank Stream"
     readonly property string clientVersion: Qt.application.version
+    // Shown as the device in Jellyfin's dashboard, so each TV can be told apart: "Plank Stream - FrontComputer"
+    readonly property string deviceName: OsRelease.hostName.length > 0 ? `${clientName} - ${OsRelease.hostName}` : clientName
 
     readonly property bool signedIn: settings.token.length > 0 && settings.server.length > 0
     readonly property string server: settings.server
@@ -52,7 +56,7 @@ QtObject {
     }
 
     function __authorization(): string {
-        let header = `MediaBrowser Client="${__quote(clientName)}", Device="${__quote(clientName)}", DeviceId="${__deviceId()}", Version="${__quote(clientVersion)}"`;
+        let header = `MediaBrowser Client="${__quote(clientName)}", Device="${__quote(deviceName)}", DeviceId="${__deviceId()}", Version="${__quote(clientVersion)}"`;
         if (settings.token.length > 0) {
             header += `, Token="${settings.token}"`;
         }
