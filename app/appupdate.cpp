@@ -9,7 +9,9 @@
 #include <QFileInfo>
 #include <QProcess>
 
+#include <fcntl.h>
 #include <sys/stat.h>
+#include <unistd.h>
 
 using namespace Qt::StringLiterals;
 
@@ -17,15 +19,34 @@ namespace
 {
 bool s_restarted = false;
 
-// zypper, and PackageKit through it, hold this while they install
-bool packagesBeingInstalled()
+// Whether something holds a lock on this file, as RPM does on its transaction lock for as long as it
+// installs (zypper, dnf, PackageKit and rpm itself all go through it)
+bool fileLocked(const char *path)
 {
-    QFile lock(u"/run/zypp.pid"_s);
-    if (!lock.open(QIODevice::ReadOnly)) {
+    const int fd = open(path, O_RDONLY | O_CLOEXEC);
+    if (fd < 0) {
         return false;
     }
-    const QByteArray pid = lock.readAll().trimmed();
-    return !pid.isEmpty() && QFileInfo::exists(u"/proc/"_s + QString::fromLatin1(pid));
+    struct flock lock = {};
+    lock.l_type = F_WRLCK;
+    lock.l_whence = SEEK_SET;
+    const bool locked = fcntl(fd, F_GETLK, &lock) == 0 && lock.l_type != F_UNLCK;
+    close(fd);
+    return locked;
+}
+
+// Packages being installed: zypper holds its own lock for the whole update, and RPM its lock while it
+// puts packages in place, on any RPM-based distribution
+bool packagesBeingInstalled()
+{
+    QFile zypperLock(u"/run/zypp.pid"_s);
+    if (zypperLock.open(QIODevice::ReadOnly)) {
+        const QByteArray pid = zypperLock.readAll().trimmed();
+        if (!pid.isEmpty() && QFileInfo::exists(u"/proc/"_s + QString::fromLatin1(pid))) {
+            return true;
+        }
+    }
+    return fileLocked("/usr/lib/sysimage/rpm/.rpm.lock") || fileLocked("/var/lib/rpm/.rpm.lock");
 }
 }
 

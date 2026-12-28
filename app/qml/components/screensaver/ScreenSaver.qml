@@ -33,7 +33,11 @@ Item {
             const pictures = shows !== "scenes" && foundPictures.length > 0;
             const list = [];
             if (shows !== "pictures" || !pictures) {
-                list.push(plankStreamScene, tumbleweedScene, bigscreenScene);
+                list.push(plankStreamScene, bigscreenScene);
+                // The openSUSE scene only where it's true
+                if (OsRelease.openSuse) {
+                    list.splice(1, 0, tumbleweedScene);
+                }
             }
             if (pictures) {
                 pictureOrder = shuffled(foundPictures);
@@ -104,7 +108,7 @@ Item {
 
         property int current: 0
         // The scenes taking turns, chosen each time the screen saver shows
-        property var list: [plankStreamScene, tumbleweedScene, bigscreenScene]
+        property var list: OsRelease.openSuse ? [plankStreamScene, tumbleweedScene, bigscreenScene] : [plankStreamScene, bigscreenScene]
         readonly property int count: list.length
 
         anchors.fill: parent

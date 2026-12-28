@@ -2,9 +2,11 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "codecs.h"
+#include "osrelease.h"
 
 #include <KLocalizedString>
 
+#include <QFile>
 #include <QMediaFormat>
 #include <QStandardPaths>
 
@@ -65,9 +67,18 @@ QString Codecs::missingText() const
 
 QString Codecs::installCommand() const
 {
+    const QStringList ids = OsRelease::ids();
     // openSUSE's own tool adds them from Packman
     if (!QStandardPaths::findExecutable(u"zypper"_s).isEmpty()) {
         return u"sudo opi codecs"_s;
+    }
+    // Fedora: RPM Fusion's full FFmpeg in place of Fedora's own, adding RPM Fusion first if it isn't there
+    if (ids.contains(u"fedora"_s) && !QStandardPaths::findExecutable(u"dnf"_s).isEmpty()) {
+        const QString swap = u"sudo dnf swap ffmpeg-free ffmpeg --allowerasing"_s;
+        if (QFile::exists(u"/etc/yum.repos.d/rpmfusion-free.repo"_s)) {
+            return swap;
+        }
+        return u"sudo dnf install https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm && "_s + swap;
     }
     return {};
 }
