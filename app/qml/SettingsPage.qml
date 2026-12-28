@@ -132,6 +132,10 @@ BigscreenUI.ScrollablePage {
             model: minutes.map(m => m === 0 ? i18nc("@item:inlistbox screen saver", "Off")
                                             : i18ncp("@item:inlistbox screen saver starts after", "After %1 minute", "After %1 minutes", m))
             currentIndex: Math.max(0, minutes.indexOf(AppSettings.screenSaverMinutes))
+            descriptionItem.text: PlankSaverWatch.running && AppSettings.screenSaverMinutes > 0
+                                  ? i18nc("%1 is the choice, such as After 5 minutes",
+                                          "%1. PlankSaver is the screen saver on this TV, so this only shows what's playing while music plays.", displayText)
+                                  : displayText
 
             onActivated: index => AppSettings.screenSaverMinutes = minutes[index]
         }
@@ -146,7 +150,7 @@ BigscreenUI.ScrollablePage {
             ]
             readonly property string folder: decodeURIComponent(PictureFolder.picturesFolder.toString().replace(/^file:\/\//, ""))
 
-            visible: AppSettings.screenSaverMinutes > 0
+            visible: AppSettings.screenSaverMinutes > 0 && !PlankSaverWatch.running
             text: i18n("Screen saver shows")
             icon.name: "folder-pictures"
             model: choices

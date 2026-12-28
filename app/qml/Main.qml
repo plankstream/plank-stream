@@ -224,15 +224,17 @@ BigscreenUI.ApplicationWindow {
         JellyfinSearchPage {}
     }
 
-    // The screen saver: the album art while music plays, otherwise animated scenes or pictures; never over a video
+    // The screen saver: the album art while music plays, otherwise animated scenes or pictures; never over a video.
+    // While PlankSaver runs, it is the TV's screen saver, so only the music screen is left here.
     function startScreenSaver(): void {
         const page = pageStack.currentItem;
         const player = page && page.audioOnly !== undefined ? page : null;
-        if (player?.playing && !player.audioOnly) {
+        const music = player?.playing && player.audioOnly;
+        if ((player?.playing && !player.audioOnly) || (!music && PlankSaverWatch.running)) {
             idleTimer.restart();
             return;
         }
-        screenSaver.show(player?.playing && player.audioOnly ? "music" : "scenes");
+        screenSaver.show(music ? "music" : "scenes");
     }
 
     Timer {

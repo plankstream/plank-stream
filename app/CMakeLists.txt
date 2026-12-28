@@ -24,6 +24,8 @@ qt_add_executable(plank-stream
     osrelease.cpp
     osrelease.h
     codecs.h
+    planksaverwatch.cpp
+    planksaverwatch.h
     powerinhibitor.cpp
     powerinhibitor.h
     streambuffer.cpp
