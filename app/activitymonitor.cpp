@@ -5,7 +5,11 @@
 
 #include <QGuiApplication>
 #include <QKeyEvent>
+#include <QQuickItem>
+#include <QQuickWindow>
 #include <QWindow>
+
+#include <memory>
 
 ActivityMonitor::ActivityMonitor(QObject *parent)
     : QObject(parent)
@@ -27,10 +31,51 @@ void ActivityMonitor::setAsleep(bool asleep)
     Q_EMIT asleepChanged();
 }
 
+// The keys the remote moves and chooses with
+static bool isNavigationKey(int key)
+{
+    switch (key) {
+    case Qt::Key_Up:
+    case Qt::Key_Down:
+    case Qt::Key_Left:
+    case Qt::Key_Right:
+    case Qt::Key_Return:
+    case Qt::Key_Enter:
+    case Qt::Key_Select:
+        return true;
+    default:
+        return false;
+    }
+}
+
+// Hands the key to the window here, to see whether anything used it. When nothing did and what has the
+// focus is nothing the remote can work (no item, a hidden one, or only a container of others), the
+// focus was lost, such as when the card that had it went away while another page was in front.
+bool ActivityMonitor::deliverNavigationKey(QObject *window, QKeyEvent *event)
+{
+    auto *quick = qobject_cast<QQuickWindow *>(window);
+    if (!quick || !isNavigationKey(event->key())) {
+        return false;
+    }
+    std::unique_ptr<QKeyEvent> copy(event->clone());
+    copy->setAccepted(false);
+    m_delivering = true;
+    QCoreApplication::sendEvent(quick, copy.get());
+    m_delivering = false;
+    if (!copy->isAccepted()) {
+        QQuickItem *focus = quick->activeFocusItem();
+        if (!focus || !focus->isVisible() || !focus->activeFocusOnTab()) {
+            qInfo() << "The focus was lost, on" << focus << "- putting it back on the page";
+            Q_EMIT focusLost();
+        }
+    }
+    return true;
+}
+
 bool ActivityMonitor::eventFilter(QObject *watched, QEvent *event)
 {
     // Events reach the window first, then each item; only the window's copy counts
-    if (!qobject_cast<QWindow *>(watched)) {
+    if (m_delivering || !qobject_cast<QWindow *>(watched)) {
         return QObject::eventFilter(watched, event);
     }
 
@@ -61,6 +106,9 @@ bool ActivityMonitor::eventFilter(QObject *watched, QEvent *event)
             return true;
         }
         Q_EMIT activity();
+        if (event->type() == QEvent::KeyPress && deliverNavigationKey(watched, static_cast<QKeyEvent *>(event))) {
+            return true;
+        }
         break;
     default:
         break;

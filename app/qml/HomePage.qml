@@ -124,6 +124,15 @@ BigscreenUI.Page {
         return played > 0 ? played / 100 : -1;
     }
 
+    // Puts the focus back in the page: on the row it was in, or on the banner's first button
+    function focusContent(): void {
+        (rails.currentItem ?? rails).forceActiveFocus();
+        if (!Window.activeFocusItem?.activeFocusOnTab) {
+            rails.currentIndex = 0;
+            resumeButton.forceActiveFocus();
+        }
+    }
+
     Component.onCompleted: reloadServer(false)
     onVisibleChanged: {
         if (visible) {
@@ -241,6 +250,7 @@ BigscreenUI.Page {
                                               : (root.featured ? root.metadataFor(root.featured) : [])
 
                 BigscreenUI.Button {
+                    id: resumeButton
                     focus: true
                     text: root.serverFeatured || root.featured ? i18n("Resume") : (AppSettings.showLibrary ? i18n("Browse videos") : i18n("Browse media server"))
                     icon.name: root.serverFeatured || root.featured ? "media-playback-start" : (AppSettings.showLibrary ? "folder-videos" : "network-server-symbolic")

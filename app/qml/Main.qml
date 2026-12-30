@@ -253,6 +253,27 @@ BigscreenUI.ApplicationWindow {
         }
     }
 
+    // When the remote's keys reach nothing that can use them, the focus was lost: put it back on the page shown
+    Connections {
+        target: ActivityMonitor
+        function onFocusLost(): void {
+            root.restoreFocus();
+        }
+    }
+
+    function restoreFocus(): void {
+        if (pageStack.depth > 1) {
+            pageStack.currentItem?.forceActiveFocus();
+            return;
+        }
+        const page = [homePage, libraryPage, mediaServerPage, settingsPage].find(item => item.T.StackView.status === T.StackView.Active) ?? homePage;
+        if (page.focusContent) {
+            page.focusContent();
+        } else {
+            page.forceActiveFocus();
+        }
+    }
+
     ScreenSaver {
         id: screenSaver
 
