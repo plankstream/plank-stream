@@ -31,7 +31,7 @@ Packages are built on the [openSUSE Build Service](https://build.opensuse.org/pr
 
 ```
 sudo zypper ar -f https://download.opensuse.org/repositories/home:/nhaas1234:/PlankStream/openSUSE_Tumbleweed/home:nhaas1234:PlankStream.repo
-sudo zypper in plank-stream
+sudo zypper in plasma6-bigscreen plank-stream
 ```
 
 zypper asks once to trust the repository's signing key. The bigscreen-ui library it needs comes from the same repository.
