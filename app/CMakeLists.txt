@@ -1,6 +1,8 @@
 qt_add_executable(plank-stream
     appupdate.cpp
     appupdate.h
+    remoteservice.cpp
+    remoteservice.h
     folders.cpp
     framerate.cpp
     framerate.h

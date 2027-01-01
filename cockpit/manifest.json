@@ -1,0 +1,19 @@
+{
+    "version": 0,
+    "name": "plank-stream",
+    "requires": {
+        "cockpit": "300"
+    },
+    "tools": {
+        "index": {
+            "label": "Plank Stream",
+            "order": 71,
+            "docs": [],
+            "keywords": [
+                {
+                    "matches": ["plank stream", "jellyfin", "media server", "media player", "plasma bigscreen", "bigscreen", "tv", "now playing"]
+                }
+            ]
+        }
+    }
+}

@@ -55,6 +55,17 @@ sudo reboot
 
 `--continue` builds on the newest snapshot, so an update Kalpa has installed but not yet started isn't lost. For the codecs, opi doesn't work on Kalpa. If BigScreen-Clean is installed, `sudo /usr/libexec/bigscreen-clean-codecs-transactional` adds the same ones from Packman in a new snapshot, for the next restart; otherwise Plank Stream's Home shows a command that does it.
 
+## Controlling it from a browser (Cockpit)
+
+With [Cockpit](https://cockpit-project.org) on the TV, the `cockpit-plank-stream` package adds a **Plank Stream** page under Tools (it's pulled in by itself when Cockpit is installed). From a phone or another computer it can:
+
+- show what's playing, with its cover and progress, and play, pause, skip 10 seconds back or 30 forward, or go to the previous or next episode or song
+- sign in to the media server, or sign out; the password goes only to the server, and Plank Stream keeps just the token it gives
+- change the settings, which apply the next time Plank Stream opens, or at once after a restart
+- open, close or restart Plank Stream on the TV
+
+What's playing comes from the desktop's media controls (MPRIS) the player offers. Closing and restarting go through `io.github.plankstream.PlankStream` on the session bus, which other programs can use too: `busctl --user call io.github.plankstream.PlankStream /PlankStream io.github.plankstream.PlankStream Quit` (or `Restart`).
+
 ## Building
 
 Dependencies:

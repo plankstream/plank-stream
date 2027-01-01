@@ -53,6 +53,10 @@ add_subdirectory(app)
 install(FILES io.github.plankstream.PlankStream.metainfo.xml DESTINATION ${KDE_INSTALL_METAINFODIR})
 install(FILES io.github.plankstream.PlankStream.svg DESTINATION ${KDE_INSTALL_FULL_ICONDIR}/hicolor/scalable/apps/)
 
+# The Cockpit page, packaged on its own as cockpit-plank-stream
+install(FILES cockpit/manifest.json cockpit/index.html cockpit/app.js cockpit/app.css
+        DESTINATION ${KDE_INSTALL_DATADIR}/cockpit/plank-stream)
+
 ki18n_install(po)
 
 feature_summary(WHAT ALL INCLUDE_QUIET_PACKAGES FATAL_ON_MISSING_REQUIRED_PACKAGES)

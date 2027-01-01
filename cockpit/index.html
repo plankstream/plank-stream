@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<!-- SPDX-FileCopyrightText: 2026 Plank Stream contributors -->
+<!-- SPDX-License-Identifier: GPL-2.0-or-later -->
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Plank Stream</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="app.css">
+    <script src="../base1/cockpit.js"></script>
+    <script src="app.js" defer></script>
+</head>
+<body>
+<div class="page">
+    <header class="page-head">
+        <div>
+            <h1>Plank Stream</h1>
+            <p class="muted">The media player on the TV, for the user <strong id="user">…</strong>: what's playing, the
+                media server it's signed in to, and its settings.</p>
+        </div>
+        <div class="toolbar head-tools">
+            <button id="reload" class="btn">Read again</button>
+        </div>
+    </header>
+
+    <div id="alert" class="alert" hidden><span id="alert-text"></span><button class="link" id="alert-close" aria-label="Close">×</button></div>
+
+    <div id="loading" class="loading">Reading the settings…</div>
+
+    <div id="content" hidden>
+        <section class="card">
+            <h2>On the TV</h2>
+            <div class="rows" id="app"></div>
+        </section>
+        <section class="card" id="playing-card" hidden>
+            <h2>Now playing</h2>
+            <div id="playing"></div>
+        </section>
+        <section class="card">
+            <h2>Media server</h2>
+            <div class="rows" id="server"></div>
+        </section>
+        <section class="card">
+            <h2>Settings</h2>
+            <div class="rows" id="settings"></div>
+        </section>
+    </div>
+</div>
+</body>
+</html>

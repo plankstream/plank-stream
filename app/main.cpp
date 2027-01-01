@@ -5,6 +5,7 @@
 
 #include "appupdate.h"
 #include "framerate.h"
+#include "remoteservice.h"
 #include "thumbnailprovider.h"
 #include "translations.h"
 
@@ -93,6 +94,9 @@ int main(int argc, char *argv[])
     if (engine.rootObjects().isEmpty()) {
         return 1;
     }
+
+    // For the Cockpit page: whether it's open, and closing or restarting it
+    RemoteService remoteService;
 
     // Shutting down or logging out asks apps to end: quit properly then, so the TV's refresh rate
     // is put back before the desktop keeps it for next time
