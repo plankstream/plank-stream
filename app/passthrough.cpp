@@ -97,7 +97,8 @@ Passthrough::Passthrough(QObject *parent)
 bool Passthrough::available() const
 {
 #ifdef HAVE_MPV
-    return true;
+    // pactl sets which formats the sound output takes; a Flatpak doesn't have it
+    return !QStandardPaths::findExecutable(u"pactl"_s).isEmpty();
 #else
     return false;
 #endif

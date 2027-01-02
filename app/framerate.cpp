@@ -92,6 +92,11 @@ void FrameRate::save(const QJsonObject &saved)
     }
 }
 
+bool FrameRate::available() const
+{
+    return !kscreenDoctor().isEmpty();
+}
+
 void FrameRate::match(const QString &output, double fps)
 {
     if (kscreenDoctor().isEmpty() || output.isEmpty() || !(fps > 0) || m_process) {

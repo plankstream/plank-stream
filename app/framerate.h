@@ -21,8 +21,11 @@ class FrameRate : public QObject
 
     // Whether a switch is under way; the screen is usually black for a moment
     Q_PROPERTY(bool switching READ switching NOTIFY switchingChanged)
+    // Whether the refresh rate can be switched here: it needs KDE's kscreen-doctor, which a Flatpak doesn't have
+    Q_PROPERTY(bool available READ available CONSTANT)
 
 public:
+    bool available() const;
     explicit FrameRate(QObject *parent = nullptr);
     ~FrameRate() override;
 

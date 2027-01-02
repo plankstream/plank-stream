@@ -31,6 +31,11 @@ MpvPlayer::MpvPlayer(QQuickItem *parent)
     setProperty(u"ao"_s, u"pipewire,pulse"_s);
     // The film's own subtitles and sound, in the order the file has them, as the page picks the language
     setProperty(u"sid"_s, u"no"_s);
+    // For finding out why something doesn't play: PLANK_STREAM_MPV_LOG=/path/to/file writes mpv's log there
+    if (const QString logFile = qEnvironmentVariable("PLANK_STREAM_MPV_LOG"); !logFile.isEmpty()) {
+        setProperty(u"log-file"_s, logFile);
+        setProperty(u"msg-level"_s, u"all=v"_s);
+    }
 
     observeProperty(u"time-pos"_s, MPV_FORMAT_DOUBLE);
     observeProperty(u"duration"_s, MPV_FORMAT_DOUBLE);

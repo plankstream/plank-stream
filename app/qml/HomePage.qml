@@ -384,8 +384,8 @@ BigscreenUI.Page {
                     anchors.margins: Math.round(parent.height * 0.15)
                     asynchronous: true
                     fillMode: Image.PreserveAspectFit
-                    sourceSize.height: height * 2
-                    source: channelCard.modelData.ImageTags?.Primary ? Jellyfin.imageUrl(channelCard.modelData.Id, "Primary", Math.round(height * 2)) : ""
+                    sourceSize.height: Kirigami.Units.gridUnit * 8
+                    source: channelCard.modelData.ImageTags?.Primary ? Jellyfin.imageUrl(channelCard.modelData.Id, "Primary", Kirigami.Units.gridUnit * 8) : ""
                 }
 
                 onClicked: root.window.watchChannel(modelData, root.favoriteChannels)

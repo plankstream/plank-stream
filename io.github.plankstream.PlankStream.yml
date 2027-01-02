@@ -1,0 +1,121 @@
+# Flatpak build recipe for Plank Stream
+#
+# Build and install it for the current user:
+#   flatpak run org.flatpak.Builder --user --install --force-clean build-flatpak io.github.plankstream.PlankStream.yml
+# Or make a single file to hand out:
+#   flatpak run org.flatpak.Builder --repo=repo --force-clean build-flatpak io.github.plankstream.PlankStream.yml
+#   flatpak build-bundle repo PlankStream.flatpak io.github.plankstream.PlankStream --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo
+
+id: io.github.plankstream.PlankStream
+runtime: org.kde.Platform
+runtime-version: '6.11'
+sdk: org.kde.Sdk
+command: plank-stream
+rename-icon: io.github.plankstream.PlankStream
+
+finish-args:
+  - --share=ipc
+  - --share=network
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --socket=pulseaudio
+  - --device=dri
+  # The Library tab and the screen saver's pictures
+  - --filesystem=xdg-videos:ro
+  - --filesystem=xdg-music:ro
+  - --filesystem=xdg-pictures:ro
+  - --filesystem=xdg-download:ro
+  # Media controls, and the service Cockpit and other programs use to close or restart it
+  - --own-name=org.mpris.MediaPlayer2.plankstream
+  - --own-name=io.github.plankstream.PlankStream
+  # Keeping the screen on while a video plays, and leaving the idle screen saver to PlankSaver when it runs
+  - --talk-name=org.freedesktop.ScreenSaver
+  - --talk-name=org.freedesktop.PowerManagement.Inhibit
+  - --talk-name=io.github.plankstream.PlankSaver
+
+cleanup:
+  - /include
+  - /lib/pkgconfig
+  - /lib/cmake
+  - /share/man
+  - '*.a'
+  - '*.la'
+
+modules:
+  # The big-screen controls Plank Stream is built with, from KDE (not in the runtime yet)
+  - name: bigscreen-ui
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DBUILD_TESTING=OFF
+    sources:
+      - type: git
+        url: https://invent.kde.org/libraries/bigscreen-ui.git
+        commit: 1e23c771bdc4b57b7d78795138de90ac95b19949
+
+  # libmpv, for surround sound to a soundbar, and for Live TV: it takes the best quality a channel
+  # offers and makes interlaced channels into whole pictures
+  - name: libass
+    config-opts:
+      - --disable-static
+    sources:
+      - type: git
+        url: https://github.com/libass/libass.git
+        tag: 0.17.4
+        commit: e81dec4065332a907792af50e68b4a749e476718
+
+  - name: libplacebo
+    buildsystem: meson
+    config-opts:
+      - -Dbuildtype=release
+      - -Dvulkan=enabled
+      - -Dshaderc=enabled
+      - -Dglslang=disabled
+      - -Dlcms=disabled
+      - -Ddemos=false
+      - -Dtests=false
+    sources:
+      - type: git
+        url: https://code.videolan.org/videolan/libplacebo.git
+        tag: v7.387.0
+        commit: 451d8ea5661c868562725e6500deda7fdd4e9a1e
+
+  - name: mpv
+    buildsystem: meson
+    config-opts:
+      - -Dbuildtype=release
+      - -Dlibmpv=true
+      - -Dcplayer=false
+      - -Dlua=disabled
+      - -Djavascript=disabled
+      - -Dmanpage-build=disabled
+      - -Dhtml-build=disabled
+      - -Dpdf-build=disabled
+    sources:
+      - type: git
+        url: https://github.com/mpv-player/mpv.git
+        tag: v0.42.0
+        commit: b985c3634ef056b185e3f13c7ac597b3611f5774
+
+  - name: mpvqt
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DBUILD_TESTING=OFF
+    sources:
+      - type: git
+        url: https://invent.kde.org/libraries/mpvqt.git
+        tag: v1.2.1
+        commit: 4ba1678fd3ebd4b88b8a21bb84020e74fc37fbae
+
+  - name: plank-stream
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+    # The Cockpit page belongs on the TV computer itself, not in the app
+    post-install:
+      - rm -rf /app/share/cockpit
+    sources:
+      - type: git
+        url: https://github.com/plankstream/plank-stream.git
+        commit: 0deedda4f523163aaa678b72e51c283385dd36d7

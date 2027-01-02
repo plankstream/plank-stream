@@ -56,6 +56,18 @@ sudo reboot
 
 `--continue` builds on the newest snapshot, so an update Kalpa has installed but not yet started isn't lost. For the codecs, opi doesn't work on Kalpa. If BigScreen-Clean is installed, `sudo /usr/libexec/bigscreen-clean-codecs-transactional` adds the same ones from Packman in a new snapshot, for the next restart; otherwise Plank Stream's Home shows a command that does it.
 
+## Installing as a Flatpak (Debian, Ubuntu and others)
+
+For distributions whose Qt is too old for Plank Stream, such as Debian 13, there's a Flatpak, which brings its own Qt, libmpv and codecs (H.264 and HEVC come with Flathub's runtime). Download [PlankStream.flatpak](https://github.com/plankstream/plank-stream/releases/latest/download/PlankStream.flatpak) and install it, with Flathub set up:
+
+```
+flatpak install --user PlankStream.flatpak
+```
+
+It doesn't update by itself yet: install a newer file over it. It runs on any desktop; Plasma Bigscreen itself comes from the distribution. In the Flatpak, matching the TV's refresh rate and surround sound to a soundbar aren't offered, as they use programs outside it. It's built from `io.github.plankstream.PlankStream.yml` in this repository.
+
+If something doesn't play, `flatpak run --env=PLANK_STREAM_MPV_LOG=$HOME/.var/app/io.github.plankstream.PlankStream/mpv.log io.github.plankstream.PlankStream` writes the player's log to that file.
+
 ## Controlling it from a browser (Cockpit)
 
 With [Cockpit](https://cockpit-project.org) on the TV, the `cockpit-plank-stream` package adds a **Plank Stream** page under Tools (it's pulled in by itself when Cockpit is installed). From a phone or another computer it can:

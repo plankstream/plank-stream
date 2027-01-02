@@ -282,8 +282,9 @@ BigscreenUI.Page {
                 anchors.margins: Kirigami.Units.smallSpacing
                 asynchronous: true
                 fillMode: Image.PreserveAspectFit
-                sourceSize.height: height * 2
-                source: row.modelData.ImageTags?.Primary ? Jellyfin.imageUrl(row.modelData.Id, "Primary", Math.round(height * 2)) : ""
+                // A fixed size, as the row's size isn't known yet when the picture is first asked for
+                sourceSize.height: Kirigami.Units.gridUnit * 5
+                source: row.modelData.ImageTags?.Primary ? Jellyfin.imageUrl(row.modelData.Id, "Primary", Kirigami.Units.gridUnit * 5) : ""
             }
             Kirigami.Icon {
                 anchors.centerIn: parent
