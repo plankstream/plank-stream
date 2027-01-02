@@ -22,6 +22,8 @@ MpvPlayer::MpvPlayer(QQuickItem *parent)
     setProperty(u"pause"_s, true);
     setProperty(u"keep-open"_s, u"no"_s);
     setProperty(u"hwdec"_s, u"auto-safe"_s);
+    // Interlaced video, as many TV channels and DVDs are, is made into whole pictures; the rest is left alone
+    setProperty(u"deinterlace"_s, u"auto"_s);
     setProperty(u"ytdl"_s, false);
     setProperty(u"input-default-bindings"_s, false);
     setProperty(u"audio-display"_s, u"no"_s);

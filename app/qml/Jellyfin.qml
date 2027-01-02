@@ -35,6 +35,8 @@ QtObject {
         property string userName
         property string token
         property string deviceId
+        // Whether the server had Live TV channels when last asked
+        property bool liveTv
     }
 
     // Item kinds that are opened as a folder rather than played
@@ -133,6 +135,7 @@ QtObject {
             request("GET", "/System/Info/Public", null, (infoError, info) => {
                 settings.serverName = info?.ServerName ?? "";
             });
+            checkLiveTv();
             callback("");
         }, address);
     }
@@ -143,6 +146,7 @@ QtObject {
         }
         settings.token = "";
         settings.userId = "";
+        settings.liveTv = false;
         __userConfig = null;
         // Marks and positions belong to the user signed in
         __played = {};
@@ -567,6 +571,95 @@ QtObject {
             __rememberPositions(found);
             callback(error, found);
         });
+    }
+
+    // Live TV: the channels of the server's tuners, such as an IPTV playlist or an antenna tuner.
+    // Whether the server has any channels for the user; kept, so the Live TV tab is there at once on starting
+    readonly property bool liveTvAvailable: signedIn && settings.liveTv
+
+    // Asks the server whether it has channels now, as tuners can be added or removed there at any time
+    function checkLiveTv(): void {
+        if (!signedIn) {
+            return;
+        }
+        request("GET", `/LiveTv/Channels?userId=${settings.userId}&limit=1&enableImages=false&enableUserData=false`, null, (error, result) => {
+            if (error.length === 0) {
+                settings.liveTv = (result?.TotalRecordCount ?? 0) > 0;
+            }
+        });
+    }
+
+    // Every channel, in the server's order, with what's on now when the server has a guide; callback(error, channels)
+    function liveTvChannels(callback: var): void {
+        __list(`/LiveTv/Channels?userId=${settings.userId}&addCurrentProgram=true&enableImageTypes=Primary&imageTypeLimit=1&fields=ChannelInfo`, (error, found) => {
+            if (error.length === 0) {
+                settings.liveTv = found.length > 0;
+            }
+            callback(error, found);
+        });
+    }
+
+    // What the player may be sent as it is, and otherwise what the server should turn a channel into:
+    // its own stream, with the picture and sound copied rather than made again when they fit
+    readonly property var __liveProfile: ({
+        MaxStreamingBitrate: 120000000,
+        DirectPlayProfiles: [{ Type: "Video", Container: "ts,mpegts,hls,m3u8,mp4,mkv", VideoCodec: "h264,hevc,mpeg2video", AudioCodec: "aac,ac3,eac3,mp3,mp2" }],
+        TranscodingProfiles: [{ Type: "Video", Container: "ts", Protocol: "hls", VideoCodec: "h264,hevc,mpeg2video", AudioCodec: "aac,ac3,eac3,mp3,mp2", Context: "Streaming", BreakOnNonKeyFrames: true }]
+    })
+
+    function __livePlaybackInfo(channelId: string, open: bool, callback: var): void {
+        request("POST", `/Items/${channelId}/PlaybackInfo?userId=${settings.userId}`, {
+            UserId: settings.userId,
+            IsPlayback: true,
+            AutoOpenLiveStream: open,
+            MaxStreamingBitrate: __liveProfile.MaxStreamingBitrate,
+            EnableDirectPlay: true,
+            EnableDirectStream: true,
+            EnableTranscoding: true,
+            AllowVideoStreamCopy: true,
+            AllowAudioStreamCopy: true,
+            DeviceProfile: __liveProfile
+        }, (error, info) => callback(error, info?.MediaSources?.[0] ?? null));
+    }
+
+    // The address to play a channel from; callback(error, address, liveStreamId). A channel with a web address,
+    // as from an IPTV playlist, plays from it, so the player picks the best quality the channel offers (the
+    // server's own stream takes the lowest, and takes seconds to open). Other channels play through the
+    // server, which opens a stream that is closed with closeLiveStream(liveStreamId) when done.
+    function liveStream(channelId: string, callback: var): void {
+        __livePlaybackInfo(channelId, false, (error, source) => {
+            if (!source) {
+                callback(error.length > 0 ? error : i18n("The server has no stream for this channel."), "", "");
+                return;
+            }
+            if (/^https?:\/\//i.test(source.Path ?? "")) {
+                callback("", source.Path, "");
+                return;
+            }
+            __livePlaybackInfo(channelId, true, (openError, opened) => {
+                const liveStreamId = opened?.LiveStreamId ?? "";
+                if (opened?.TranscodingUrl) {
+                    callback("", settings.server + opened.TranscodingUrl, liveStreamId);
+                } else if (opened && (opened.SupportsDirectStream || opened.SupportsDirectPlay)) {
+                    callback("", `${settings.server}/Videos/${channelId}/stream?static=true&mediaSourceId=${opened.Id}&liveStreamId=${liveStreamId}&deviceId=${__deviceId()}&ApiKey=${settings.token}`, liveStreamId);
+                } else {
+                    closeLiveStream(liveStreamId);
+                    callback(openError.length > 0 ? openError : i18n("The server couldn't open this channel."), "", "");
+                }
+            });
+        });
+    }
+
+    // Lets the server close a stream it opened for a channel, so the tuner is free for others
+    function closeLiveStream(liveStreamId: string): void {
+        if (signedIn && liveStreamId.length > 0) {
+            request("POST", `/LiveStreams/Close?liveStreamId=${encodeURIComponent(liveStreamId)}`, null, () => {});
+        }
+    }
+
+    // A channel's address for the media controls: it's never played from, the player gets liveStream's
+    function channelUrl(channel: var): url {
+        return `jellyfin:${channel.Id}?media=video&title=${encodeURIComponent(channel.Name ?? "")}`;
     }
 
     // A poster for rows of tall cards: episodes and seasons show their series' poster when they have none

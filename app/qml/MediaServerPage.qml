@@ -97,6 +97,11 @@ BigscreenUI.Page {
     }
 
     function play(item: var): void {
+        // The server's Live TV library is the Live TV tab here
+        if (item.CollectionType === "livetv") {
+            window.browseLiveTv();
+            return;
+        }
         if (item.Type === "MusicAlbum") {
             window.playAlbum(item);
             return;

@@ -105,7 +105,8 @@ BigscreenUI.ScrollablePage {
                 { text: i18nc("@item:inlistbox the tab the app opens on", "Last tab used"), value: "last" },
                 { text: i18nc("@item:inlistbox the tab the app opens on", "Home"), value: "home" },
                 ...(AppSettings.showLibrary ? [{ text: i18nc("@item:inlistbox the tab the app opens on", "Library"), value: "library" }] : []),
-                { text: i18nc("@item:inlistbox the tab the app opens on", "Media Server"), value: "mediaServer" }
+                { text: i18nc("@item:inlistbox the tab the app opens on", "Media Server"), value: "mediaServer" },
+                ...(Jellyfin.liveTvAvailable ? [{ text: i18nc("@item:inlistbox the tab the app opens on", "Live TV"), value: "liveTv" }] : [])
             ]
 
             text: i18n("Start on")

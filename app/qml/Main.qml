@@ -85,6 +85,23 @@ BigscreenUI.ApplicationWindow {
         });
     }
 
+    // Shows the Live TV tab
+    function browseLiveTv(): void {
+        Jellyfin.checkLiveTv();
+        if (Jellyfin.liveTvAvailable) {
+            showTab("liveTv");
+            liveTvPage.focusContent();
+        }
+    }
+
+    // Watches a Live TV channel; Up and Down go through the channels given
+    function watchChannel(channel: var, channels: var): void {
+        pageStack.push(liveTvPlayerPage, {
+            channels: channels && channels.length > 0 ? channels : [channel],
+            startChannel: channel
+        });
+    }
+
     // Opens searching the media server over the tabs
     function searchServer(): void {
         if (Jellyfin.signedIn) {
@@ -102,7 +119,8 @@ BigscreenUI.ApplicationWindow {
         const tabs = {
             home: [homePage, homeAction],
             library: [libraryPage, libraryAction],
-            mediaServer: [mediaServerPage, mediaServerAction]
+            mediaServer: [mediaServerPage, mediaServerAction],
+            liveTv: [liveTvPage, liveTvAction]
         };
         let [page, action] = tabs[name] ?? tabs.home;
         if (pageActions.indexOf(action) < 0) {
@@ -134,6 +152,12 @@ BigscreenUI.ApplicationWindow {
             onTriggered: root.showTab("mediaServer")
         },
         Kirigami.Action {
+            id: liveTvAction
+            text: i18n("Live TV")
+            icon.name: "video-television"
+            onTriggered: root.showTab("liveTv")
+        },
+        Kirigami.Action {
             id: settingsAction
             text: i18n("Settings")
             icon.name: "settings-configure"
@@ -141,17 +165,18 @@ BigscreenUI.ApplicationWindow {
         }
     ]
 
-    // The Library tab, for files on this computer, can be hidden in the settings
-    readonly property list<T.Action> pageActions: AppSettings.showLibrary
-        ? [homeAction, libraryAction, mediaServerAction, settingsAction]
-        : [homeAction, mediaServerAction, settingsAction]
+    // The Library tab, for files on this computer, can be hidden in the settings; the Live TV tab is there
+    // when the media server has channels
+    readonly property list<T.Action> pageActions: [homeAction, libraryAction, mediaServerAction, liveTvAction, settingsAction]
+        .filter(action => (action !== libraryAction || AppSettings.showLibrary) && (action !== liveTvAction || Jellyfin.liveTvAvailable))
 
     // Keep the tab of the shown page selected when the Library tab comes or goes
     onPageActionsChanged: {
         // The page shown is the active one, as pages never shown still count as visible; none is active
         // yet while starting, which opens on Home
-        const page = [homePage, libraryPage, mediaServerPage, settingsPage].find(item => item.T.StackView.status === T.StackView.Active) ?? homePage;
-        const action = page === homePage ? homeAction : page === libraryPage ? libraryAction : page === mediaServerPage ? mediaServerAction : settingsAction;
+        const page = [homePage, libraryPage, mediaServerPage, liveTvPage, settingsPage].find(item => item.T.StackView.status === T.StackView.Active) ?? homePage;
+        const action = page === homePage ? homeAction : page === libraryPage ? libraryAction : page === mediaServerPage ? mediaServerAction
+                     : page === liveTvPage ? liveTvAction : settingsAction;
         const index = pageActions.indexOf(action);
         if (index >= 0) {
             navigationBar.currentIndex = index;
@@ -170,6 +195,9 @@ BigscreenUI.ApplicationWindow {
         },
         MediaServerPage {
             id: mediaServerPage
+        },
+        LiveTvPage {
+            id: liveTvPage
         },
         SettingsPage {
             id: settingsPage
@@ -202,6 +230,11 @@ BigscreenUI.ApplicationWindow {
     Component {
         id: playerPage
         PlayerPage {}
+    }
+
+    Component {
+        id: liveTvPlayerPage
+        LiveTvPlayerPage {}
     }
 
     Component {
@@ -266,7 +299,7 @@ BigscreenUI.ApplicationWindow {
             pageStack.currentItem?.forceActiveFocus();
             return;
         }
-        const page = [homePage, libraryPage, mediaServerPage, settingsPage].find(item => item.T.StackView.status === T.StackView.Active) ?? homePage;
+        const page = [homePage, libraryPage, mediaServerPage, liveTvPage, settingsPage].find(item => item.T.StackView.status === T.StackView.Active) ?? homePage;
         if (page.focusContent) {
             page.focusContent();
         } else {
@@ -352,7 +385,11 @@ BigscreenUI.ApplicationWindow {
             mediaServerPage.focusContent();
         } else if (start === "library") {
             libraryPage.focusContent();
+        } else if (start === "liveTv") {
+            liveTvPage.focusContent();
         }
+        // Tuners can be added or removed on the server at any time
+        Jellyfin.checkLiveTv();
 
         // Play media immediately if given initial URL
         if (initialUrl.toString().length > 0) {

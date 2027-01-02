@@ -40,7 +40,10 @@ Settings {
     // Whether Back on the tab bar asks before closing the app; off closes it at once
     property bool confirmQuit: true
 
-    // The tab the app opens on: "last" for the tab used last, or "home", "library" or "mediaServer"
+    // The Live TV channel watched last, by its id on the media server, for going back to it
+    property string lastChannel: ""
+
+    // The tab the app opens on: "last" for the tab used last, or "home", "library", "mediaServer" or "liveTv"
     property string startTab: "home"
     // The tab used last, for opening on it; Settings isn't kept, as it's rarely where one wants to start
     property string lastTab: "home"
