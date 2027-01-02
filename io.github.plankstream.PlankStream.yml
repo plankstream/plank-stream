@@ -118,4 +118,4 @@ modules:
     sources:
       - type: git
         url: https://github.com/plankstream/plank-stream.git
-        commit: 0deedda4f523163aaa678b72e51c283385dd36d7
+        commit: fed8242833f21c6b7866d65d09865ad32b529c43
