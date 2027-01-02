@@ -37,6 +37,9 @@ BigscreenUI.Page {
     ServerRowModel { id: nextUpRows }
     ServerRowModel { id: recentRows }
     ServerRowModel { id: favoriteRows }
+    ServerRowModel { id: channelRows }
+    // The favorite channels, in their order, for changing channel through them while watching
+    property var favoriteChannels: []
 
     // What the media server says was left part way comes first, as it is the same on every device
     readonly property var serverFeatured: Jellyfin.signedIn && serverResume.length > 0 ? serverResume[0] : null
@@ -48,6 +51,8 @@ BigscreenUI.Page {
             serverNextUp = [];
             serverRecent = [];
             serverFavorites = [];
+            favoriteChannels = [];
+            channelRows.clear();
             resumeRows.clear();
             nextUpRows.clear();
             recentRows.clear();
@@ -64,6 +69,17 @@ BigscreenUI.Page {
         } else {
             serverFavorites = [];
             favoriteRows.clear();
+        }
+        if (Jellyfin.liveTvAvailable) {
+            Jellyfin.favoriteChannels((error, items) => {
+                if (error.length === 0) {
+                    root.favoriteChannels = items;
+                    channelRows.update(items, animated);
+                }
+            });
+        } else {
+            favoriteChannels = [];
+            channelRows.clear();
         }
         Jellyfin.continueWatching((error, items) => {
             if (error.length === 0) {
@@ -145,6 +161,9 @@ BigscreenUI.Page {
         function onSignedInChanged(): void {
             root.reloadServer(false);
         }
+        function onLiveTvAvailableChanged(): void {
+            root.reloadServer(false);
+        }
         function onPlaybackChanged(): void {
             root.reloadServer(true);
         }
@@ -162,6 +181,18 @@ BigscreenUI.Page {
         function onShowFavoritesChanged(): void {
             root.reloadServer(false);
         }
+    }
+
+    // Takes a channel off the favorites; the row catches up once nothing has been pressed for a moment
+    function unfavoriteChannel(channel: var): void {
+        const name = channel.Name;
+        Jellyfin.setFavorite(channel, false, failure => {
+            if (failure.length > 0) {
+                toast.show(failure, "dialog-error-symbolic");
+            } else {
+                toast.show(i18nc("@info channel name", "%1 is no longer a favorite", name), "non-starred-symbolic");
+            }
+        });
     }
 
     // Folders, series and albums open as a page, films and episodes their details; the rest plays
@@ -323,6 +354,53 @@ BigscreenUI.Page {
         }
 
         ServerRail {
+            title: i18n("Favorite channels")
+            visible: count > 0
+            rows: channelRows
+            delegate: BigscreenUI.MediaCard {
+                id: channelCard
+
+                required property string itemId
+                readonly property var modelData: channelRows.itemFor(itemId)
+                readonly property var program: modelData.CurrentProgram ?? null
+
+                CardMotion {
+                    card: channelCard
+                    rows: channelRows
+                    itemId: channelCard.itemId
+                }
+
+                artworkWidth: Math.round(Kirigami.Units.gridUnit * 14 * root.cardScale)
+                artworkHeight: artworkWidth * 9 / 16
+                // Logos are as often white as dark, so they sit whole on a middle grey rather than filling the card
+                artworkColor: "#8e9297"
+                placeholderIconName: logo.status === Image.Ready ? "" : "video-television"
+                text: modelData.Name ?? ""
+                subtitle: program ? (program.Name ?? "") : ""
+
+                Image {
+                    id: logo
+                    anchors.fill: parent
+                    anchors.margins: Math.round(parent.height * 0.15)
+                    asynchronous: true
+                    fillMode: Image.PreserveAspectFit
+                    sourceSize.height: height * 2
+                    source: channelCard.modelData.ImageTags?.Primary ? Jellyfin.imageUrl(channelCard.modelData.Id, "Primary", Math.round(height * 2)) : ""
+                }
+
+                onClicked: root.window.watchChannel(modelData, root.favoriteChannels)
+                // Menu, Info, C (keyboards without a Menu key) or a long press: no longer a favorite
+                onPressAndHold: root.unfavoriteChannel(modelData)
+                Keys.onPressed: event => {
+                    if (event.key === Qt.Key_Menu || event.key === Qt.Key_MenuKB || event.key === Qt.Key_Info || event.key === Qt.Key_C) {
+                        root.unfavoriteChannel(modelData);
+                        event.accepted = true;
+                    }
+                }
+            }
+        }
+
+        ServerRail {
             title: i18n("Continue watching")
             visible: count > 0
             rows: resumeRows
@@ -470,6 +548,10 @@ BigscreenUI.Page {
                 event.accepted = true;
             }
         }
+    }
+
+    BigscreenUI.Toast {
+        id: toast
     }
 
     ServerItemMenu {

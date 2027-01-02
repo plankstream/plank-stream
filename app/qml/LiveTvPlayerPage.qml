@@ -216,7 +216,8 @@ BigscreenUI.Page {
 
     BigscreenUI.BackHandler.enabled: visible
     BigscreenUI.BackHandler.onActivated: {
-        if (info.shown && !root.failed && player.playing) {
+        // Hides what's on while the channel plays; while it loads, Back leaves
+        if (info.shown && !root.failed && !root.busy && root.__pictureShown && player.playing) {
             info.hide();
         } else {
             root.close();
@@ -354,7 +355,7 @@ BigscreenUI.Page {
         }
 
         anchors.fill: parent
-        opacity: shown || root.failed || !root.playing ? 1 : 0
+        opacity: shown || root.failed || root.busy || !root.playing ? 1 : 0
         visible: opacity > 0
 
         Behavior on opacity {

@@ -599,6 +599,11 @@ QtObject {
         });
     }
 
+    // The channels made favorites, in the server's order, with what's on now; callback(error, channels)
+    function favoriteChannels(callback: var): void {
+        __list(`/LiveTv/Channels?userId=${settings.userId}&isFavorite=true&addCurrentProgram=true&enableImageTypes=Primary&imageTypeLimit=1&fields=ChannelInfo`, callback);
+    }
+
     // What the player may be sent as it is, and otherwise what the server should turn a channel into:
     // its own stream, with the picture and sound copied rather than made again when they fit
     readonly property var __liveProfile: ({
